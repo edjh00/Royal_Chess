@@ -109,4 +109,4 @@ Las piezas son SVG propios. Se usan fuentes del sistema, sin solicitudes a servi
 
 ## Próximos pasos
 
-Consulta [el plan de desarrollo](docs/ROADMAP.md). La publicación en GitHub y el despliegue público quedan pendientes. La elección de licencia también está pendiente antes de publicar; no se ha asignado una licencia sin acordarla.
+Consulta [el plan de desarrollo](docs/ROADMAP.md). El código se mantiene en el repositorio privado [edjh00/Royal_Chess](https://github.com/edjh00/Royal_Chess), en la rama `main`. El despliegue público sigue pendiente. La licencia del código propio todavía no se ha definido; los créditos y la licencia de Stockfish se documentan por separado.
