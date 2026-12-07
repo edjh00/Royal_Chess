@@ -1,0 +1,91 @@
+import { useState } from 'react'
+import { Chess } from 'chess.js'
+import { BookOpen, ChevronRight, CircleHelp, Crown, Cpu, Globe2, History, Home, Layers3, Play, Settings2, Shield, Sparkles, Swords, Trophy, Users } from 'lucide-react'
+import { Board } from '../features/chess/Board'
+import { GamePage, type Preferences } from '../features/chess/GamePage'
+import { useChessGame } from '../features/chess/useChessGame'
+import { Modal } from '../components/Modal'
+import { readStorage, writeStorage } from '../lib/storage'
+import { ComputerSetup } from '../features/computer/ComputerSetup'
+
+type Page = 'home' | 'play' | 'game' | 'computer' | 'settings'
+const preview = new Chess()
+for (const move of ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5']) preview.move(move)
+const preferenceKey = 'royal-chess.preferences.v1'
+
+function loadPreferences(): Preferences {
+  try {
+    const value = JSON.parse(readStorage(preferenceKey) ?? '{}')
+    return { hints: typeof value.hints === 'boolean' ? value.hints : true, coordinates: typeof value.coordinates === 'boolean' ? value.coordinates : true, autoFlip: value.autoFlip === true }
+  } catch { return { hints: true, coordinates: true, autoFlip: false } }
+}
+
+const phases = [
+  ['00', 'Project Setup', 'React, TypeScript, Vite, Tailwind y estructura del proyecto.', 'Base local lista'],
+  ['01', 'Chess Core', 'Tablero, reglas, capturas, jaque mate, promoción y tablas.', 'Primera versión lista'],
+  ['02', 'User Interface', 'Identidad Royal Chess, responsive, relojes, sonidos y animaciones.', 'En desarrollo'],
+  ['03', 'Computer Engine', 'Stockfish y cuatro dificultades disponibles. Análisis de posiciones pendiente.', 'En desarrollo'],
+  ['04', 'Multiplayer', 'Cuentas, salas online, Elo, historial y clasificación.', 'Próximamente'],
+  ['05', 'Production', 'Pruebas ampliadas, documentación y despliegue público.', 'Próximamente'],
+]
+
+export default function App() {
+  const [page, setPage] = useState<Page>('home')
+  const [modal, setModal] = useState<'roadmap' | 'help' | 'computer' | null>(null)
+  const [preferences, setPreferences] = useState(loadPreferences)
+  const [settingsNotice, setSettingsNotice] = useState('')
+  const session = useChessGame()
+  const computerSession = useChessGame('computer')
+  const hasComputerGame = (computerSession.game.history().length > 0 || computerSession.isFinished)
+  const hasGame = (session.game.history().length > 0 || session.isFinished)
+  const navigation = [{ id: 'home' as const, label: 'Inicio', icon: Home }, { id: 'play' as const, label: 'Jugar', icon: Swords }]
+
+  function navigate(next: Page) { setPage(next); window.scrollTo({ top: 0 }); window.setTimeout(() => document.getElementById('main')?.focus(), 0) }
+  function toggle(key: keyof Preferences) {
+    const next = { ...preferences, [key]: !preferences[key] }
+    setPreferences(next)
+    setSettingsNotice(writeStorage(preferenceKey, JSON.stringify(next)) ? 'Preferencias guardadas.' : 'Preferencias aplicadas. El navegador no permite guardarlas para la próxima visita.')
+  }
+
+  function modeCards() {
+    return <div className="mode-grid">
+      <button className="mode-card available-mode" onClick={() => navigate('game')}><div className="mode-card-top"><div className="mode-icon"><Users size={25}/></div><span className="available-tag">DISPONIBLE</span></div><h3>Frente a frente</h3><p>Un tablero. Dos mentes.<br/>El desafío de siempre, a tu lado.</p><div className="mode-card-bottom"><span>Jugar en local</span><Swords size={18}/></div></button>
+      <button className="mode-card available-mode" onClick={() => setModal('computer')}><div className="mode-card-top"><div className="mode-icon"><Cpu size={25}/></div><span className="available-tag">DISPONIBLE</span></div><h3>Contra la máquina</h3><p>Pon a prueba tu estrategia.<br/>Cuatro niveles. Un nuevo desafío.</p><div className="mode-card-bottom"><span>Elegir dificultad</span><Shield size={17}/></div></button>
+      <article className="mode-card upcoming-mode"><div className="mode-card-top"><div className="mode-icon"><Globe2 size={25}/></div><span className="coming-tag">PRÓXIMAMENTE</span></div><h3>Sin fronteras</h3><p>Conecta con otros jugadores.<br/>Haz tu próximo movimiento online.</p><div className="mode-card-bottom"><span>Multijugador online</span><Globe2 size={17}/></div></article>
+    </div>
+  }
+
+  return <div className="app-shell">
+    <a className="skip-link" href="#main">Saltar al contenido</a>
+    <aside className="sidebar">
+      <button className="brand" onClick={() => navigate('home')} aria-label="Royal Chess, inicio"><div className="brand-mark"><Crown size={30} strokeWidth={1.4}/></div><span>ROYAL<span>CHESS</span></span></button>
+      <p className="nav-label">TU REINO</p>
+      <nav aria-label="Navegación principal" className="main-nav">
+        {navigation.map(({ id, label, icon: Icon }) => <button key={id} aria-label={label} className={`nav-item ${(page === id || (id === 'play' && (page === 'game' || page === 'computer'))) ? 'nav-active' : ''}`} aria-current={page === id || (id === 'play' && page === 'game') ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={19}/><span>{label}</span>{id === 'play' && <span className="nav-play-dot"/>}</button>)}
+        {[{ label: 'Análisis', icon: BookOpen }, { label: 'Historial', icon: History }, { label: 'Clasificación', icon: Trophy }].map(({ label, icon: Icon }) => <button key={label} aria-label={`${label}, próximamente`} className="nav-item disabled-nav" disabled title="Disponible en una próxima fase"><Icon size={19}/><span>{label}</span><span className="soon-label">PRONTO</span></button>)}
+      </nav>
+      <div className="sidebar-bottom"><div className="sidebar-manifesto"><Crown size={23} strokeWidth={1.2}/><p>No solo juegues.<br/><em>Deja tu huella.</em></p><span>STRATEGY · PRECISION · MASTERY</span></div><button aria-label="Ajustes" className={`nav-item ${page === 'settings' ? 'nav-active' : ''}`} onClick={() => navigate('settings')} aria-current={page === 'settings' ? 'page' : undefined}><Settings2 size={19}/><span>Ajustes</span></button><button aria-label="Cómo jugar" className="nav-item" onClick={() => setModal('help')}><CircleHelp size={19}/><span>Cómo jugar</span></button><div className="sidebar-signature"><span className="signature-dot"/> EL AJEDREZ, A TU MANERA.<span>v0.1</span></div></div>
+    </aside>
+    <div className="workspace">
+      <header className="topbar"><div className="breadcrumb"><span>Royal Chess</span><ChevronRight size={14}/><span>{({ home: 'Inicio', play: 'Jugar', game: 'Partida local', computer: 'Contra la máquina', settings: 'Ajustes' })[page]}</span></div><div className="topbar-right"><span className="local-session"><span/> Sesión local</span><div className="guest-avatar" title="Jugador invitado">RC</div></div></header>
+      <main id="main" tabIndex={-1}>
+        {page === 'home' && <div className="home-page page-enter">
+          <section className="hero">
+            <div className="hero-copy"><div className="hero-eyebrow"><span/> EL ARTE DEL SIGUIENTE MOVIMIENTO</div><h1>Every move<br/>defines your <em>reign.</em></h1><p>Un espacio para pensar con claridad, jugar con intención y hacer de cada partida algo tuyo.</p><div className="hero-actions"><button className="primary-button" onClick={() => navigate(hasGame ? 'game' : 'play')}><Swords size={19}/>{hasGame ? 'Continuar partida' : 'Comenzar a jugar'}</button><button className="text-button" onClick={() => setModal('help')}>Explorar el tablero</button></div><div className="hero-values"><span>STRATEGY</span><span>PRECISION</span><span>MASTERY</span></div></div>
+            <div className="hero-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><span className="art-plus plus-one">+</span><span className="art-plus plus-two">+</span><div className="hero-board-frame"><Board game={preview} coordinates={false}/></div><div className="art-caption"><span>64 CASILLAS.</span> INFINITAS POSIBILIDADES.</div></div>
+          </section>
+          <section className="mode-section"><div className="section-heading"><div><p className="eyebrow">ENCUENTRA TU PRÓXIMO DESAFÍO</p><h2>Tu partida. Tus reglas.</h2></div><span className="section-aside">Todo comienza con un movimiento.</span></div>{modeCards()}</section>
+          <section className="journey-banner"><div className="journey-icon"><Layers3 size={25}/></div><div><h3>Un reino en construcción.</h3><p>Esta es la primera jugada. Lo mejor está por venir.</p></div><button className="text-button" onClick={() => setModal('roadmap')}>Ver el camino <span className="roadmap-count">6 fases</span></button></section>
+          <footer className="page-footer"><span>ROYAL CHESS</span><span>Hecho para quienes piensan su próximo movimiento.</span><span>EST. 2026</span></footer>
+        </div>}
+        {page === 'play' && <section className="play-page page-enter"><div className="page-heading"><div><p className="eyebrow">CADA PARTIDA, UN NUEVO COMIENZO</p><h1>Elige tu desafío<span>.</span></h1></div><Swords size={38} strokeWidth={1}/></div><p className="page-intro">Encuentra tu lugar en el tablero. Empieza con alguien a tu lado.</p>{hasGame && <div className="resume-banner"><div><strong>{session.isFinished ? 'Tu última partida está aquí.' : 'Tienes una partida en curso.'}</strong><p>{session.game.history().length} movimientos guardados en este navegador.</p></div><button className="primary-button" onClick={() => navigate('game')}>{session.isFinished ? 'Ver partida' : 'Continuar'}</button></div>}{modeCards()}<div className="play-note"><Shield size={22}/><div><h3>Lo esencial, desde el primer movimiento.</h3><p>Reglas completas, movimientos legales y guardado local. Sin registro y sin reloj: solo tú, tu rival y el tablero.</p></div></div></section>}
+        {page === 'game' && <GamePage session={session} preferences={preferences}/>}
+        {page === 'computer' && <GamePage key="computer" session={computerSession} preferences={preferences}/>}
+        {page === 'settings' && <section className="settings-page page-enter"><div className="page-heading"><div><p className="eyebrow">HAZLO TUYO</p><h1>Tu forma de jugar<span>.</span></h1></div><Settings2 size={34} strokeWidth={1}/></div><p className="page-intro">Pequeños detalles para encontrar tu ritmo. Se guardan en este navegador.</p><div className="settings-panel">{([{ key: 'hints', title: 'Movimientos posibles', description: 'Muestra los destinos legales al seleccionar una pieza.' }, { key: 'coordinates', title: 'Coordenadas del tablero', description: 'Mantén visibles las letras y los números de las casillas.' }, { key: 'autoFlip', title: 'Giro automático', description: 'En partidas locales, orienta el tablero hacia quien tiene el turno.' }] as const).map(item => <div className="setting-row" key={item.key}><div><h3 id={`${item.key}-label`}>{item.title}</h3><p id={`${item.key}-description`}>{item.description}</p></div><button className={`toggle ${preferences[item.key] ? 'toggle-on' : ''}`} role="switch" aria-checked={preferences[item.key]} aria-labelledby={`${item.key}-label`} aria-describedby={`${item.key}-description`} onClick={() => toggle(item.key)}><span/></button></div>)}</div><p className="settings-notice" role="status">{settingsNotice}</p><div className="palette-panel"><Sparkles size={22}/><div><h3>La esencia de Royal Chess</h3><p>Obsidian · Midnight · Royal Purple · Lavender · Ivory</p></div><div className="palette-swatches">{['#100D15', '#1C1625', '#39274B', '#B8A1CD', '#EDE5F5'].map(color => <span key={color} style={{ backgroundColor: color }} title={color}/>)}</div></div></section>}
+      </main>
+    </div>
+    {modal === 'computer' && <Modal title="Juega contra la máquina" onClose={() => setModal(null)}><ComputerSetup initial={computerSession.options} hasGame={hasComputerGame} onContinue={() => { setModal(null); navigate('computer') }} onStart={options => { computerSession.reset(options); setModal(null); navigate('computer') }}/></Modal>}
+    {modal === 'roadmap' && <Modal title="El camino de Royal Chess" onClose={() => setModal(null)}><p className="muted mb-6">Paso a paso. Cada fase construye sobre la anterior.</p><div className="roadmap-list">{phases.map(([number, title, description, status]) => <div className="roadmap-row" key={number}><span>{number}</span><div><h3>{title}</h3><p>{description}</p><small>{status}</small></div></div>)}</div></Modal>}
+    {modal === 'help' && <Modal title="Tu primer movimiento" onClose={() => setModal(null)}><div className="help-content"><p>Juega con otra persona en el mismo dispositivo o elige Contra la máquina para enfrentarte a Stockfish. Las blancas empiezan.</p><ul><li>Selecciona una pieza de tu color y después su destino. Los puntos indican movimientos legales.</li><li>Para enrocar, mueve el rey dos casillas. Si un peón llega al final, podrás elegir su promoción.</li><li>Usa <strong>Deshacer</strong> para explorar otra línea o <strong>Girar</strong> para cambiar de perspectiva.</li><li>La partida se guarda en este navegador. Puedes descargarla con <strong>Exportar PGN</strong>.</li></ul><p>Con teclado: Tab para entrar al tablero, flechas para moverte y Enter o Espacio para seleccionar.</p><button className="primary-button" onClick={() => { setModal(null); navigate('game') }}><Play size={17}/> Ir al tablero</button></div></Modal>}
+  </div>
+}

@@ -1,0 +1,74 @@
+# Royal Chess — Development
+
+El estado describe entregables reales; no se asigna un porcentaje global a fases de tamaños diferentes.
+
+## Phase 00 — Project Setup
+
+- [x] React + TypeScript + Vite.
+- [x] Tailwind CSS y tokens visuales.
+- [x] Estructura inicial y dependencias bloqueadas.
+- [x] Scripts de desarrollo, producción y pruebas.
+- [x] README y exclusiones de archivos generados y secretos.
+- [x] Repositorio Git local inicializado en la rama `main`.
+- [ ] Configurar el repositorio remoto de GitHub y definir la licencia.
+
+## Phase 01 — Chess Core
+
+- [x] Tablero y piezas SVG propias.
+- [x] Movimientos legales, capturas y turnos.
+- [x] Jaque, jaque mate y tablas.
+- [x] Enroque, captura al paso y selección de promoción.
+- [x] Deshacer y exportar PGN.
+- [x] Guardar y recuperar la partida actual en el navegador.
+- [x] Pruebas del ciclo de juego, reglas especiales y recuperación de PGN.
+
+## Phase 02 — User Interface
+
+- [x] Inicio, selección de modo y partida local.
+- [x] Identidad Royal Chess y diseño responsive.
+- [x] Historial de movimientos durante la partida.
+- [x] Ajustes de ayudas, coordenadas y giro automático.
+- [x] Controles de teclado, diálogos nativos y movimiento reducido.
+- [ ] Temporizadores y elección del control de tiempo.
+- [x] Animaciones de movimientos, enroque y deshacer.
+- [x] Tamaño de tablero configurable y persistente.
+- [x] Rendición con confirmación y resultado exportable.
+- [x] Celebración de victoria y presentación de derrota o tablas.
+- [ ] Sonidos de movimientos.
+- [ ] Arrastrar y soltar piezas.
+- [ ] Rutas de navegación y verificación amplia de accesibilidad.
+
+## Phase 03 — Computer Engine
+
+- [x] Integrar Stockfish mediante Web Worker.
+- [x] Preparar la edición Lite, licencia y referencias a su código fuente.
+- [x] Selección de color y niveles Fácil, Medio, Difícil y Experto.
+- [x] Cancelación de búsquedas, recuperación de errores y guardado separado por modo.
+- [x] Pruebas del motor real en las cuatro dificultades.
+- [x] Fácil y Medio con selección ponderada de alternativas y pausas de respuesta.
+- [ ] Análisis de posiciones y partidas.
+
+## Phase 04 — Multiplayer
+
+- [ ] Backend Node.js y autenticación con Supabase.
+- [ ] Salas y partidas mediante Socket.IO.
+- [ ] Validación de jugadas y relojes autoritativos en el servidor.
+- [ ] Reconexión, abandono y resultados consistentes.
+- [ ] Elo, perfil, historial persistente y clasificación.
+
+## Phase 05 — Production
+
+- [ ] Ampliar pruebas de integración y de interfaz.
+- [ ] Integración continua en GitHub.
+- [ ] Revisión de rendimiento, seguridad y accesibilidad.
+- [ ] Documentación final y despliegue frontend en Vercel.
+- [ ] Elegir hosting compatible para el servidor de partidas persistente.
+
+## Decisiones de esta entrega
+
+- La partida local no usa reloj ni registro de usuario.
+- Chess.js concentra la validación. La UI no reimplementa reglas.
+- PGN completo conserva tanto posiciones como historia al recargar; FEN por sí solo no preserva la triple repetición.
+- El almacenamiento local conserva una partida por modo (local y contra Stockfish). La nueva partida requiere confirmar su reemplazo si ya hay movimientos.
+- Los modos futuros aparecen identificados, sin simular oponentes, rankings ni usuarios conectados.
+- GitHub, Vercel y servicios externos se incorporarán en su fase correspondiente.
