@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Square } from 'chess.js'
-import { Cpu, Download, Flag, Infinity as InfinityIcon, RotateCcw, RefreshCw, Users } from 'lucide-react'
+import { ChevronDown, Download, Flag, Infinity as InfinityIcon, RotateCcw, RefreshCw, Settings2 } from 'lucide-react'
 import { Board } from './Board'
 import { gameStatus, pieceNames, type Promotion } from './game'
 import type { useChessGame } from './useChessGame'
@@ -62,7 +62,11 @@ export function GamePage({ session, preferences, onReview }: Props) {
   useEffect(() => { if (movesList.current) movesList.current.scrollTop = movesList.current.scrollHeight }, [pgn])
   const autoFlip = preferences.autoFlip && !computer
   const orientation = autoFlip ? game.turn() === 'b' : flipped
-  const status = engine.isComputerTurn ? (engine.status === 'error' ? 'Stockfish necesita reintentar' : engine.status === 'loading' ? 'Preparando a tu rival…' : 'Stockfish está pensando…') : gameStatus(game)
+  const status = engine.isComputerTurn
+    ? (engine.status === 'error' ? 'Stockfish necesita reintentar' : engine.status === 'loading' ? 'Preparando a tu rival…' : 'Stockfish está pensando…')
+    : computer && !isFinished
+      ? (game.isCheck() ? 'Jaque · Tu turno' : 'Tu turno')
+      : gameStatus(game)
   const result = getGameResult(game, computer ? options.humanColor : undefined)
 
   function attemptMove(from: Square, to: Square) {
@@ -102,41 +106,62 @@ export function GamePage({ session, preferences, onReview }: Props) {
   function player(color: 'w' | 'b') {
     return <div className={`player-bar ${game.turn() === color && !isFinished ? 'active-player' : ''}`}>
       <div className={`player-avatar avatar-${color}`}><Piece type="k" color={color}/></div>
-      <div><strong>{computer ? (color === options.humanColor ? 'Tú' : `Stockfish · ${difficulties[options.difficulty].label}`) : color === 'w' ? 'Blancas' : 'Negras'}</strong><span>{computer ? (color === 'w' ? 'Blancas' : 'Negras') : `Jugador ${color === 'w' ? '1' : '2'}`} <span className="captured-pieces">{history.filter(m => m.color === color && m.captured).map((m, i) => <Piece key={i} type={m.captured!} color={color === 'w' ? 'b' : 'w'}/>)}</span></span></div>
-      <span className={`player-clock ${session.clock.control !== 'none' && session.clock[color] < 30000 ? 'clock-low' : ''}`} aria-label={`Reloj de ${color === 'w' ? 'blancas' : 'negras'}`}>{session.clock.control === 'none' ? <><InfinityIcon size={23}/><span>Sin reloj</span></> : <strong>{formatClock(session.clock[color])}</strong>}</span>
+      <div className="player-label">
+        <strong>{computer ? (color === options.humanColor ? 'Tú' : 'Stockfish') : color === 'w' ? 'Blancas' : 'Negras'}</strong>
+        <span>{computer && (color === 'w' ? 'Blancas' : 'Negras')} <span className="captured-pieces">{history.filter(m => m.color === color && m.captured).map((m, i) => <Piece key={i} type={m.captured!} color={color === 'w' ? 'b' : 'w'}/>)}</span></span>
+      </div>
+      <span className={`player-clock ${session.clock.control !== 'none' && session.clock[color] < 30000 ? 'clock-low' : ''}`}>
+        <span className="sr-only">Reloj de {color === 'w' ? 'blancas' : 'negras'}: </span>
+        {session.clock.control === 'none' ? <><InfinityIcon size={20} aria-hidden="true"/><span>Sin reloj</span></> : <strong>{formatClock(session.clock[color])}</strong>}
+      </span>
     </div>
   }
 
-  return <section className="game-page page-enter" onPointerDown={unlockAudio} onKeyDown={unlockAudio}>
-    <div className="page-heading"><div><p className="eyebrow">EL TABLERO ES TUYO</p><h1>{computer ? 'Contra la máquina' : 'Partida local'}<span>.</span></h1></div><span className="pill">{computer ? <><Cpu size={15}/>Stockfish · {difficulties[options.difficulty].label}</> : <><Users size={15}/> 2 jugadores · Un dispositivo</>}</span></div>
+  return <section className="game-page page-enter" style={{ '--board-size': `${boardSize}px` } as CSSProperties} onPointerDown={unlockAudio} onKeyDown={unlockAudio}>
+    <header className="match-heading">
+      <h1>{computer ? 'Contra la máquina' : 'Partida local'}</h1>
+      {computer && <span className="match-level">Stockfish · {difficulties[options.difficulty].label}</span>}
+    </header>
     {warning && <p className="notice" role="status">{warning}</p>}
     {engine.isComputerTurn && engine.status === 'error' && <div className="notice engine-error" role="alert"><p>{engine.message}</p><button className="secondary-button" onClick={engine.retry}>Reintentar motor</button></div>}
-    <p className="mobile-turn">{status}</p>{session.clock.control !== 'none' && <p className="muted clock-note">El reloj se pausa al salir de esta pantalla, abrir una confirmación o si falla el motor. Al cerrar o recargar con el reloj activo, el tiempo sigue contando.</p>}
-    <div className="board-toolbar"><div className="board-size-control"><label htmlFor="board-size">Tamaño del tablero</label><div><input id="board-size" type="range" min="240" max="800" step="40" value={boardSize} aria-valuetext={`${boardSize} píxeles como máximo`} onChange={event => { const size = Number(event.target.value); setBoardSize(size); writeStorage('royal-chess.board-size.v1', String(size)) }}/><output htmlFor="board-size">{boardSize} px máx.</output></div><small>Se adapta al espacio disponible.</small></div><button className="secondary-button resign-button" disabled={isFinished} onClick={() => setConfirmResign(true)}><Flag size={17}/> Rendirse</button></div>
-    <div className="game-layout adjustable-board" style={{ '--board-size': `${boardSize}px` } as CSSProperties}>
+    <div className="game-layout adjustable-board">
       <div className="board-column">
+        <p className={`match-status ${game.isCheck() && !isFinished ? 'match-check' : ''}`} role="status">{status}</p>
         {player(orientation ? 'w' : 'b')}
         <Board game={game} flipped={orientation} selected={selected} onSquare={selectSquare} onMove={attemptMove} disabled={isFinished || engine.isComputerTurn || !!promotion} highlighted={highlighted} hints={preferences.hints} coordinates={preferences.coordinates}/>
         {player(orientation ? 'b' : 'w')}
-        <p className="board-help">Arrastra una pieza o selecciona su origen y destino. También puedes usar las flechas y Enter.</p>
+        <div className="game-quick-actions">
+          <button className="secondary-button" disabled={!canUndo} onClick={() => { undo(); setSelected(null); setNotice(computer ? 'Has vuelto a tu turno anterior.' : 'Último movimiento deshecho.') }}><RotateCcw size={17} aria-hidden="true"/> Deshacer</button>
+          <CoachPanel key={pgn} game={game} enabled={coach} canHelp={!isFinished && !engine.isComputerTurn} onHighlight={setHighlighted} onToggle={() => { setCoach(!coach); writeStorage('royal-chess.coach.v1', String(!coach)) }}/>
+        </div>
+        {notice && <p className="board-notice" role="status">{notice}</p>}
+        <details className="game-options">
+          <summary><Settings2 size={17} aria-hidden="true"/> Opciones <ChevronDown className="options-chevron" size={16} aria-hidden="true"/></summary>
+          <div className="game-options-content">
+            <div className="board-size-control">
+              <label htmlFor="board-size">Tamaño del tablero</label>
+              <div><input id="board-size" type="range" min="240" max="800" step="40" value={boardSize} aria-valuetext={`${boardSize} píxeles como máximo`} onChange={event => { const size = Number(event.target.value); setBoardSize(size); writeStorage('royal-chess.board-size.v1', String(size)) }}/><output htmlFor="board-size">{boardSize} px máx.</output></div>
+            </div>
+            <div className="game-tools">
+              <button className="secondary-button" disabled={autoFlip} title={autoFlip ? 'Desactiva el giro automático en Ajustes para girar manualmente.' : 'Cambiar orientación'} onClick={() => setFlipped(!flipped)}><RefreshCw size={17} aria-hidden="true"/> Girar</button>
+              <button className="secondary-button" disabled={!history.length && !isFinished} onClick={exportPgn}><Download size={17} aria-hidden="true"/> Exportar PGN</button>
+              <button className="secondary-button" onClick={() => setConfirmReset(true)}><Flag size={17} aria-hidden="true"/> Nueva partida</button>
+              <button className="secondary-button resign-button" disabled={isFinished} onClick={() => setConfirmResign(true)}><Flag size={17} aria-hidden="true"/> Rendirse</button>
+            </div>
+            {session.clock.control !== 'none' && <p className="muted clock-note">El reloj se pausa al salir de esta pantalla, abrir una confirmación o si falla el motor. Si cierras o recargas con el reloj activo, el tiempo sigue contando.</p>}
+          </div>
+        </details>
       </div>
       <aside className="game-panel">
-        <CoachPanel key={pgn} game={game} enabled={coach} canHelp={!isFinished && !engine.isComputerTurn} onHighlight={setHighlighted} onToggle={() => { setCoach(!coach); writeStorage('royal-chess.coach.v1', String(!coach)) }}/>
-        <div className="game-status"><span className="eyebrow">{isFinished ? 'PARTIDA FINALIZADA' : 'EN EL TABLERO'}</span><h2 role="status" aria-live="polite">{status}</h2><p>{isFinished ? 'Cada partida deja una lección. ¿Una más?' : 'Tómate tu tiempo. Encuentra tu siguiente movimiento.'}</p></div>
-        <div className="moves-heading"><h3>Movimientos</h3><span>Notación algebraica</span></div>
+        <div className="moves-heading"><h2>Movimientos</h2><span>Notación algebraica</span></div>
         <div className="move-list" ref={movesList} aria-label="Historial de movimientos">
-          {history.length === 0 ? <div className="moves-empty"><Flag size={28}/><p>Una historia por escribir.</p><span>Las blancas hacen el primer movimiento.</span></div> : <table><thead><tr><th scope="col">N.º</th><th scope="col">Blancas</th><th scope="col">Negras</th></tr></thead><tbody>{history.filter((_, i) => i % 2 === 0).map((m, i) => <tr key={i}><th scope="row">{i + 1}.</th><td>{m.san}</td><td>{history[i * 2 + 1]?.san ?? '—'}</td></tr>)}</tbody></table>}
+          {history.length === 0 ? <p className="moves-empty">Aún no hay movimientos.</p> : <table><thead><tr><th scope="col">N.º</th><th scope="col">Blancas</th><th scope="col">Negras</th></tr></thead><tbody>{history.filter((_, i) => i % 2 === 0).map((m, i) => <tr key={i}><th scope="row">{i + 1}.</th><td className={history.length === i * 2 + 1 ? 'latest-move' : undefined}>{m.san}</td><td className={history.length === i * 2 + 2 ? 'latest-move' : undefined}>{history[i * 2 + 1]?.san ?? '—'}</td></tr>)}</tbody></table>}
         </div>
         <div className="game-tools">
           <button className="secondary-button result-replay" disabled={!history.length && !isFinished} onClick={() => { if (session.saveToHistory()) onReview({ id: session.id, date: new Date().toISOString(), pgn, mode, options, control: session.clock.control }) }}>Guardar y analizar</button>
           {isFinished && <button className="secondary-button result-replay" onClick={() => { if (reset({ ...options, humanColor: options.humanColor === 'w' ? 'b' : 'w' }, session.clock.control, session.guided)) { setSelected(null); setFlipped(computer && options.humanColor === 'w'); setNotice('Nueva partida.') } }}>{computer ? 'Revancha · Cambiar colores' : 'Revancha'}</button>}
           {result && <button className="secondary-button result-replay" onClick={() => setCelebrationVersion(version => version + 1)}>Ver resultado</button>}
-          <button className="secondary-button" disabled={!canUndo} onClick={() => { undo(); setSelected(null); setNotice(computer ? 'Has vuelto a tu turno anterior.' : 'Último movimiento deshecho.') }}><RotateCcw size={17}/> Deshacer</button>
-          <button className="secondary-button" disabled={autoFlip} title={autoFlip ? 'Desactiva el giro automático en Ajustes para girar manualmente.' : 'Cambiar orientación'} onClick={() => setFlipped(!flipped)}><RefreshCw size={17}/> Girar</button>
-          <button className="secondary-button" disabled={!history.length && !isFinished} onClick={exportPgn}><Download size={17}/> Exportar PGN</button>
-          <button className="secondary-button" onClick={() => setConfirmReset(true)}><Flag size={17}/> Nueva partida</button>
         </div>
-        <p className="game-note" role="status">{notice || 'La partida se conserva en este navegador. Sin cuentas, solo ajedrez.'}</p>
       </aside>
     </div>
     {caution && <Modal title="Una pausa para pensar" onClose={() => setCaution(null)}><p className="muted">{caution.message}</p><div className="review-actions"><button className="primary-button" onClick={() => setCaution(null)}>Revisar mi jugada</button><button className="secondary-button" onClick={() => { move(caution.move.from, caution.move.to, caution.move.promotion); setCaution(null); setSelected(null) }}>Jugar de todos modos</button></div></Modal>}

@@ -36,7 +36,10 @@ export function Board({ game, flipped = false, selected, onSquare, hints = true,
   const files = flipped ? 'hgfedcba' : 'abcdefgh'
   const ranks = flipped ? '12345678' : '87654321'
   const tabSquare = focusedSquare ?? selected ?? game.findPiece({ type: 'k', color: game.turn() })[0] ?? 'e4'
-  const legal = selected && hints ? game.moves({ square: selected, verbose: true }).map(move => move.to) : []
+  const legal = new Map(selected && hints
+    ? game.moves({ square: selected, verbose: true }).map(move => [move.to, move.captured ? 'capture' : 'move'] as const)
+    : [])
+  const checkedKing = game.isCheck() ? game.findPiece({ type: 'k', color: game.turn() })[0] : undefined
   const history = game.history({ verbose: true })
   const last = history.at(-1)
   const pieces = useMemo(() => piecePositions(game).sort((a, b) => a.id.localeCompare(b.id)), [game])
@@ -45,14 +48,17 @@ export function Board({ game, flipped = false, selected, onSquare, hints = true,
       const square = `${file}${rank}` as Square
       const piece = game.get(square)
       const draggable = !!onMove && !disabled && piece?.color === game.turn()
-      const className = ['square', (file.charCodeAt(0) + Number(rank)) % 2 === 0 ? 'dark-square' : 'light-square', draggable ? 'draggable-square' : '', selected === square ? 'selected-square' : '', highlighted.includes(square) ? 'coach-highlight' : '', last && [last.from, last.to].includes(square) ? 'last-move' : '', piece?.type === 'k' && piece.color === game.turn() && game.isCheck() ? 'check-square' : ''].join(' ')
+      const hint = legal.get(square)
+      const inCheck = square === checkedKing
+      const className = ['square', (file.charCodeAt(0) + Number(rank)) % 2 === 0 ? 'dark-square' : 'light-square', draggable ? 'draggable-square' : '', selected === square ? 'selected-square' : '', highlighted.includes(square) ? 'coach-highlight' : '', last && [last.from, last.to].includes(square) ? 'last-move' : '', inCheck ? 'check-square' : ''].join(' ')
       const content = <>
         {coordinates && col === 0 && <span className="rank-label">{rank}</span>}
         {coordinates && row === 7 && <span className="file-label">{file}</span>}
         {piece && !onSquare && <Piece type={piece.type} color={piece.color}/>}
-        {legal.includes(square) && <span className={piece ? 'capture-hint' : 'move-hint'}/>}
+        {hint && <span className={hint === 'capture' ? 'capture-hint' : 'move-hint'} aria-hidden="true"/>}
+        {inCheck && <span className="check-badge" aria-hidden="true">!</span>}
       </>
-      return onSquare ? <button key={square} className={className} tabIndex={tabSquare === square ? 0 : -1} onFocus={() => setFocusedSquare(square)} aria-label={`${square}${piece ? `, ${pieceNames[piece.type]} ${piece.color === 'w' ? 'blanc' : 'negr'}${piece.type === 'q' || piece.type === 'r' ? 'a' : 'o'}` : ', vacía'}${legal.includes(square) ? ', destino legal' : ''}`} aria-disabled={disabled || undefined} aria-pressed={selected === square} onPointerDown={event => {
+      return onSquare ? <button key={square} className={className} tabIndex={tabSquare === square ? 0 : -1} onFocus={() => setFocusedSquare(square)} aria-label={`${square}${piece ? `, ${pieceNames[piece.type]} ${piece.color === 'w' ? 'blanc' : 'negr'}${piece.type === 'q' || piece.type === 'r' ? 'a' : 'o'}` : ', vacía'}${hint === 'capture' ? ', captura legal' : hint === 'move' ? ', destino legal' : ''}${inCheck ? ', en jaque' : ''}`} aria-disabled={disabled || undefined} aria-pressed={selected === square} onPointerDown={event => {
         if (!event.isPrimary) return
         suppressClick.current = false
         if (!draggable || event.button !== 0) return
