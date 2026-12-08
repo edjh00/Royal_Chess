@@ -27,9 +27,9 @@ npm run preview    # Servir la compilación de producción
 ## Disponible en v0.1
 
 - Inicio con la identidad visual y selección de modos de juego.
-- Partida local para dos personas en un dispositivo, sin reloj.
+- Partida local para dos personas en un dispositivo, con reloj opcional.
 - Partida contra Stockfish 19 Lite con niveles Fácil, Medio, Difícil y Experto; elección de blancas o negras.
-- Selección de piezas por clic o teclado; indicadores de movimientos legales.
+- Piezas por clic, teclado o arrastre con ratón/táctil; indicadores de movimientos legales.
 - Validación con Chess.js: turnos, capturas, jaque, mate, enroque, captura al paso y promoción a cuatro piezas.
 - Tablas por ahogado, material insuficiente, triple repetición y regla de 50 movimientos. Esta versión aplica automáticamente los finales detectados por Chess.js; no implementa un protocolo de reclamaciones de torneo.
 - Historial de movimientos, deshacer, giro del tablero y exportación PGN.
@@ -40,10 +40,33 @@ npm run preview    # Servir la compilación de producción
 - Rendición con confirmación en ambos modos, resultado persistente y exportación PGN.
 - Celebración de victoria con corona y partículas, mensajes distintos para derrota y tablas, y acceso a «Ver tablero», «Otra partida» y «Ver resultado». Espera al último movimiento y respeta movimiento reducido.
 - Diseño adaptable, controles con etiquetas, diálogos con foco contenido y respeto a movimiento reducido.
+- Relojes: sin límite o 3, 5 y 10 minutos con incremento opcional, pausa y fin por tiempo.
+- Sonidos sintetizados de movimiento, captura, jaque y final; volumen y silencio en Ajustes.
+- Revancha rápida con el mismo reloj y dificultad; contra Stockfish intercambia tu color.
+- Historial local de las últimas 50 partidas, recorrido de movimientos y análisis a petición con Stockfish.
+- Consejero Real: 13 lecciones interactivas, progreso local, partida guiada sin reloj, pistas graduales y avisos de piezas expuestas.
 
 En el tablero, selecciona una pieza y su destino. Usa Tab para entrar, flechas para recorrer casillas y Enter/Espacio para seleccionar. Para enrocar, mueve el rey dos casillas.
 
-La partida y las preferencias permanecen **en este navegador**. No se envían a un servidor. El modo privado, el bloqueo de almacenamiento o borrar datos del sitio pueden impedir su conservación. No hay todavía cuentas ni un archivo de partidas anteriores; exporta el PGN antes de reemplazar una partida.
+Las partidas, las preferencias y el progreso permanecen **en este navegador**. No se envían a un servidor. El modo privado, el bloqueo de almacenamiento o borrar datos del sitio pueden impedir su conservación. No hay todavía cuentas ni sincronización; exporta el PGN para conservar una copia fuera del navegador.
+
+## Consejero Real y revisión de partidas
+
+En **Aprender** encontrarás 13 lecciones: tablero y coordenadas, las seis piezas, capturas, jaque, mate, ahogado, enroque y promoción. Cada una incluye una posición legal, una consigna y un ejercicio repetible. El progreso se guarda localmente. **Iniciar partida guiada** abre una partida con blancas contra Fácil, sin reloj y con el Consejero activado.
+
+En el tablero, el Consejero ofrece orientación sobre el jaque, piezas atacadas sin defensa directa y principios básicos. Las pistas se solicitan en tres pasos: una pregunta para pensar, una pieza que revisar y una jugada legal calculada por Stockfish. Las explicaciones describen hechos verificables de esa jugada; no hay un chat generativo ni se ejecuta la sugerencia automáticamente. Puedes desactivar las ayudas. Un aviso antes de dejar una pieza atacada permite revisar o jugar de todos modos, porque puede tratarse de un sacrificio intencional.
+
+**Historial** guarda hasta 50 partidas al terminarlas, reemplazarlas o pulsar **Guardar y analizar**. Si falla el guardado, no se reemplaza la partida actual. Las partidas sin movimientos y sin resultado se omiten. Al superar el límite se conservan las más recientes.
+
+Abre una partida y recórrela con los controles o el deslizador. **Analizar con Stockfish** evalúa cada posición de forma secuencial, con progreso y cancelación. La revisión utiliza Stockfish Lite, hasta profundidad 12 o 450 ms de cálculo por posición (más carga inicial); es orientativa y puede variar. Destaca hasta tres pérdidas de evaluación de tus jugadas para volver a intentarlas; también puedes revelar una sugerencia en las demás posiciones analizadas. No asigna Elo ni garantiza encontrar todos los errores. El análisis completo se recalcula cuando lo solicitas. Se guardan hasta tres momentos para practicar de cada una de las últimas 20 partidas analizadas. En **Aprender → Práctica para ti** se agrupan por protección de piezas, capturas, jaques y mejora de posición, priorizando los temas más frecuentes. Cada ejercicio abre la posición original con su sugerencia disponible sin recalcular. Esta primera clasificación usa reglas sencillas y no ajusta automáticamente la dificultad.
+
+## Relojes, sonidos y revancha
+
+Elige **Sin reloj** o **3, 5 o 10 minutos** antes de empezar, tanto en local como contra la máquina. Cada duración tiene una variante con incremento de 2, 3 o 5 segundos, respectivamente. El incremento se añade al completar una jugada. Deshacer restaura los tiempos guardados de los turnos retirados, sin devolver el tiempo que ya se había consumido antes de jugarlos.
+
+Son relojes de práctica: se pausan al salir de la pantalla, abrir una confirmación o promoción, o ante un error del rival. Si cierras o recargas con el reloj activo, se descuenta el tiempo transcurrido al recuperar la partida. Al agotarse se bloquean los movimientos y se registra el resultado en el PGN. Si al rival solo le queda el rey, el resultado por tiempo es tablas; otras combinaciones inusuales no implementan la adjudicación completa de un torneo.
+
+En **Ajustes** puedes silenciar los sonidos o cambiar su volumen. Se generan en el navegador y requieren una interacción para activar el audio. Tras terminar, **Revancha** conserva el ritmo de juego; contra Stockfish mantiene la dificultad e intercambia colores.
 
 ## Jugar contra la máquina
 
@@ -88,6 +111,8 @@ src/
   components/             Piezas SVG y diálogo reutilizable
   features/chess/          Tablero, sesión, reglas y pruebas
   features/computer/       Selector de dificultad, protocolo UCI y Worker
+  features/learn/          Lecciones y Consejero Real
+  features/analysis/       Historial, revisión y práctica de posiciones
   lib/                    Acceso seguro al almacenamiento local
   styles/                 Tokens visuales, Tailwind y estilos responsive
 docs/                     Plan de desarrollo y decisiones

@@ -30,13 +30,14 @@ El estado describe entregables reales; no se asigna un porcentaje global a fases
 - [x] Historial de movimientos durante la partida.
 - [x] Ajustes de ayudas, coordenadas y giro automático.
 - [x] Controles de teclado, diálogos nativos y movimiento reducido.
-- [ ] Temporizadores y elección del control de tiempo.
+- [x] Relojes de práctica con selección de tiempo, incremento, pausa y resultado por tiempo.
 - [x] Animaciones de movimientos, enroque y deshacer.
 - [x] Tamaño de tablero configurable y persistente.
 - [x] Rendición con confirmación y resultado exportable.
 - [x] Celebración de victoria y presentación de derrota o tablas.
-- [ ] Sonidos de movimientos.
-- [ ] Arrastrar y soltar piezas.
+- [x] Sonidos de movimientos, capturas, jaque y final con control de volumen.
+- [x] Arrastrar y soltar piezas con ratón o entrada táctil.
+- [x] Revancha rápida y archivo local de las últimas 50 partidas.
 - [ ] Rutas de navegación y verificación amplia de accesibilidad.
 
 ## Phase 03 — Computer Engine
@@ -47,7 +48,20 @@ El estado describe entregables reales; no se asigna un porcentaje global a fases
 - [x] Cancelación de búsquedas, recuperación de errores y guardado separado por modo.
 - [x] Pruebas del motor real en las cuatro dificultades.
 - [x] Fácil y Medio con selección ponderada de alternativas y pausas de respuesta.
-- [ ] Análisis de posiciones y partidas.
+- [x] Análisis básico de partidas guardadas, con progreso, cancelación y sugerencias por posición.
+
+## Consejero Real — Aprendizaje
+
+- [x] 13 lecciones interactivas, desde el tablero hasta promoción y enroque.
+- [x] Progreso local y ejercicios repetibles.
+- [x] Partida guiada contra Fácil sin reloj.
+- [x] Pistas opcionales en tres pasos y explicaciones basadas en la posición.
+- [x] Avisos antes de dejar piezas atacadas sin defensa directa.
+- [x] Repetir hasta tres momentos de una partida analizada.
+- [x] Práctica personal agrupada por temas frecuentes en los momentos analizados de hasta 20 partidas.
+- [ ] Afinar la clasificación de errores y adaptar la dificultad de los ejercicios al progreso.
+- [ ] Ampliar lecciones de táctica, finales y captura al paso.
+- [ ] Validar la claridad de las lecciones con personas que empiezan desde cero.
 
 ## Phase 04 — Multiplayer
 
@@ -67,9 +81,9 @@ El estado describe entregables reales; no se asigna un porcentaje global a fases
 
 ## Decisiones de esta entrega
 
-- La partida local no usa reloj ni registro de usuario.
+- El reloj es opcional y no hay registro de usuario. Los relojes son de práctica, con pausas explícitas.
 - Chess.js concentra la validación. La UI no reimplementa reglas.
 - PGN completo conserva tanto posiciones como historia al recargar; FEN por sí solo no preserva la triple repetición.
-- El almacenamiento local conserva una partida por modo (local y contra Stockfish). La nueva partida requiere confirmar su reemplazo si ya hay movimientos.
+- El almacenamiento local conserva una sesión por modo, un historial de hasta 50 partidas y el progreso de aprendizaje. Reemplazar una partida la archiva primero y se cancela si falla el guardado.
 - Los modos futuros aparecen identificados, sin simular oponentes, rankings ni usuarios conectados.
 - GitHub aloja el código en un repositorio privado. Vercel y los servicios del multijugador se incorporarán en su fase correspondiente.

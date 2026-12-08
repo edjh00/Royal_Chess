@@ -11,6 +11,8 @@ type SearchOptions = {
   onThinking: () => void
   onMove: (move: EngineMove) => void
   onError: (message: string) => void
+  analysis?: boolean
+  onEvaluation?: (candidate: Candidate | null) => void
 }
 
 export function positionCommand(game: Chess): string {
@@ -72,7 +74,7 @@ export function searchPosition(options: SearchOptions, createWorker: () => Engin
           const level = difficulties[options.difficulty]
           worker!.postMessage(positionCommand(options.game))
           options.onThinking()
-          worker!.postMessage(`go depth ${level.depth} movetime ${level.movetime}`)
+          worker!.postMessage(options.analysis ? 'go depth 12 movetime 450' : `go depth ${level.depth} movetime ${level.movetime}`)
         } else if (line.startsWith('info ') && phase === 'searching') {
           const candidate = parseCandidate(line)
           if (candidate) candidates.set(`${candidate.depth}:${candidate.rank}`, candidate)
@@ -85,7 +87,9 @@ export function searchPosition(options: SearchOptions, createWorker: () => Engin
           const move = parseEngineMove(`bestmove ${chosen}`)
           const legal = move && options.game.moves({ verbose: true }).some(candidate => candidate.from === move.from && candidate.to === move.to && candidate.promotion === move.promotion)
           if (!move || !legal) { fail(); break }
+          const evaluation = [...candidates.values()].filter(candidate => candidate.rank === 1).sort((a, b) => b.depth - a.depth)[0] ?? null
           cleanup()
+          options.onEvaluation?.(evaluation)
           options.onMove(move)
         }
       }

@@ -38,6 +38,11 @@ function renderPiece(y: number) {
 }
 
 describe('visible piece movement', () => {
+  it('settles a dragged piece from the release point rather than replaying its original square', () => {
+    renderPiece(6)
+    act(() => root.render(<AnimatedPiece id="w-p-e2" type="p" color="w" x={4} y={4} moved moveOrigin="translate(410%, 405%)"/>))
+    expect(animate.mock.calls[0][0]).toEqual([{ transform: 'translate(410%, 405%)' }, { transform: 'translate(400%, 400%)' }])
+  })
   it('does not animate initial placement but animates origin to destination on a move', () => {
     renderPiece(6)
     expect(animate).not.toHaveBeenCalled()

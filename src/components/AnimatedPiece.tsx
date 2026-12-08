@@ -4,7 +4,7 @@ import { Piece } from './Piece'
 
 export const PIECE_MOVE_DURATION = 420
 
-export function AnimatedPiece({ id, type, color, x, y, moved }: { id: string; type: PieceSymbol; color: Color; x: number; y: number; moved: boolean }) {
+export function AnimatedPiece({ id, type, color, x, y, moved, hidden = false, moveOrigin }: { id: string; type: PieceSymbol; color: Color; x: number; y: number; moved: boolean; hidden?: boolean; moveOrigin?: string }) {
   const element = useRef<HTMLDivElement>(null)
   const previous = useRef<string | null>(null)
   const animation = useRef<Animation | null>(null)
@@ -12,7 +12,7 @@ export function AnimatedPiece({ id, type, color, x, y, moved }: { id: string; ty
 
   useLayoutEffect(() => {
     const node = element.current!
-    const origin = animation.current?.playState === 'running' ? getComputedStyle(node).transform : previous.current
+    const origin = moveOrigin ?? (animation.current?.playState === 'running' ? getComputedStyle(node).transform : previous.current)
     animation.current?.cancel()
     previous.current = transform
     if (!origin || origin === transform || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -26,5 +26,5 @@ export function AnimatedPiece({ id, type, color, x, y, moved }: { id: string; ty
 
   useLayoutEffect(() => () => { animation.current?.cancel() }, [])
 
-  return <div ref={element} data-piece-id={id} className={`board-piece ${moved ? 'just-moved' : ''}`} style={{ transform }}><Piece type={type} color={color}/></div>
+  return <div ref={element} data-piece-id={id} className={`board-piece ${moved ? 'just-moved' : ''}`} style={{ transform, opacity: hidden ? 0 : 1 }}><Piece type={type} color={color}/></div>
 }

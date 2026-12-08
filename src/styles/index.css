@@ -298,3 +298,66 @@ main { padding: 0 42px; max-width: 1500px; margin: auto; outline: none; }
 .game-layout.adjustable-board { grid-template-columns: minmax(0, var(--board-size)) minmax(260px, 380px); justify-content: center; }
 .adjustable-board .board-column { max-width: var(--board-size); margin-top: 0; }
 @media (max-width: 740px) { .game-layout.adjustable-board { grid-template-columns: minmax(0, 1fr); } .board-toolbar { padding: 14px; gap: 12px; flex-wrap: wrap; } }
+/* Learning, review and playing comfort */
+.draggable-board { touch-action: none; }
+.draggable-board .square { cursor: grab; }
+.draggable-board .square:active { cursor: grabbing; }
+.drag-piece { position: absolute; width: 12.5%; height: 12.5%; transform: translate(-50%, -50%); display: grid; place-items: center; z-index: 10; filter: drop-shadow(0 9px 7px #0007); }
+.drag-piece .chess-piece { width: 85%; height: 85%; }
+.square.coach-highlight { box-shadow: inset 0 0 0 4px #e1c897; }
+.control-label { display: flex; flex-direction: column; gap: 9px; margin: 22px 0; color: #dfd0e9; font-size: 15px; }
+.control-label select { width: 100%; background: #100d15; color: #ede5f5; border: 1px solid #b8a1cd55; border-radius: 7px; padding: 12px; }
+.control-label small, .coach-panel small, .lesson-copy small { color: #b3a1c0; font-size: 12px; line-height: 1.7; display: block; }
+.control-label input, progress { accent-color: #b8a1cd; width: 100%; }
+.player-clock strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.clock-low { color: #f3b4b4; border-color: #f3b4b4; }
+.clock-note { font-size: 13px; line-height: 1.6; }
+.coach-panel { padding: 22px; border-bottom: 1px solid #b8a1cd33; background: radial-gradient(ellipse at top left,#49305e66,transparent); }
+.coach-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.coach-heading h3 { display: flex; align-items: center; gap: 8px; font-family: var(--font-serif); font-size: 21px; color: #e1c897; }
+.coach-heading .text-button { font-size: 12px; }
+.coach-panel p { font-size: 14px; line-height: 1.8; color: #d0bfdc; margin: 15px 0; }
+.coach-panel small { margin-top: 12px; }
+.coach-step { padding: 14px; border-left: 2px solid #d3b380; background: #b8a1cd0a; line-height: 1.8; }
+.learn-page, .history-page { padding-bottom: 60px; }
+.learning-progress { display: flex; align-items: center; gap: 24px; margin-bottom: 22px; color: #c3add3; font-size: 14px; }
+.learning-progress progress { width: min(300px, 40%); height: 7px; }
+progress { border: 0; border-radius: 8px; overflow: hidden; background: #39274b; }
+progress::-webkit-progress-bar { background: #39274b; }
+progress::-webkit-progress-value { background: #b8a1cd; }
+progress::-moz-progress-bar { background: #b8a1cd; }
+.lesson-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 32px; }
+.lesson-tabs .lesson-active { background: #39274b; border-color: #b8a1cd; color: #fff; }
+.learning-layout { display: grid; grid-template-columns: minmax(0, 540px) minmax(260px, 1fr); gap: 36px; align-items: start; margin: 25px 0; }
+.learning-layout > * { min-width: 0; }
+.lesson-copy { padding: 28px; border: 1px solid #b8a1cd26; border-radius: 12px; background: #1c1625; }
+.lesson-copy h2, .learning-next h2, .empty-panel h2 { font-family: var(--font-serif); font-size: 28px; margin-bottom: 18px; }
+.lesson-copy p, .learning-next p, .empty-panel p { color: #c0afce; line-height: 1.9; margin: 16px 0; font-size: 15px; }
+.lesson-task { border-left: 2px solid #b8a1cd; padding: 14px 18px; background: #39274b44; margin: 22px 0; }
+.lesson-task p { margin: 7px 0 0; }
+.lesson-copy .lesson-success { color: #c5dab9; }
+.learning-next { display: flex; align-items: center; justify-content: space-between; gap: 28px; border: 1px solid #b8a1cd30; border-radius: 12px; padding: 26px 30px; margin: 25px 0; background: linear-gradient(120deg,#39274b55,transparent); }
+.learning-next > div { max-width: 650px; }
+.learning-next button { flex-shrink: 0; }
+.learning-next h2 { margin-bottom: 8px; }
+.learning-next p { margin: 0; }
+.review-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
+.history-list { display: grid; gap: 12px; }
+.history-card { text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px; border: 1px solid #b8a1cd30; background: #1c1625; border-radius: 10px; }
+.history-card:hover { background: #39274b66; }
+.history-card strong, .history-card small { display: block; }
+.history-card small { color: #ad9bbb; margin-top: 8px; }
+.history-card > span:last-child { color: #d2bbdf; display: flex; gap: 12px; align-items: center; font-size: 14px; }
+.empty-panel { padding: 40px; border: 1px solid #b8a1cd30; border-radius: 12px; text-align: center; }
+.replay-controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 16px 0; }
+.replay-controls > span { min-width: 70px; text-align: center; font-variant-numeric: tabular-nums; }
+.practice-card { display: flex; flex-direction: column; gap: 7px; text-align: left; width: 100%; background: #39274b66; border: 1px solid #b8a1cd33; padding: 14px; border-radius: 8px; margin: 12px 0; }
+.practice-card span { color: #c8b2d8; font-size: 13px; }
+.volume-setting { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.volume-setting .control-label { min-width: 180px; flex: 1; }
+.personal-training { margin: 36px 0; }
+.personal-training h2 { font: 30px var(--font-serif); margin: 12px 0; }
+.training-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; margin-top: 24px; }
+@media (max-width: 1000px) { .learning-layout { gap: 20px; } .lesson-copy { padding: 20px; } .learning-next { flex-wrap: wrap; } }
+@media (max-width: 740px) { .learning-layout { grid-template-columns: minmax(0, 1fr); } .learning-layout > div:first-child { max-width: 540px; width: 100%; margin: auto; } .learning-next { padding: 22px; } .history-card { align-items: flex-start; flex-direction: column; } .learning-progress { flex-wrap: wrap; gap: 12px; } .learning-progress progress { width: 100%; } }
+@media (max-width: 480px) { .sidebar { padding: 4px; gap: 0; } .main-nav { flex: 5; gap: 0; } .sidebar-bottom { flex: 1; padding: 0; } .sidebar-bottom > button[aria-label="Cómo jugar"] { display: none; } .nav-item { min-width: 0; font-size: 9px; } .nav-item svg { width: 18px; } .replay-controls { gap: 7px; } .replay-controls .secondary-button { padding: 7px; } .lesson-tabs { gap: 6px; } .lesson-tabs .secondary-button { font-size: 12px; padding: 8px; } }
