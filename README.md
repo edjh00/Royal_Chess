@@ -54,6 +54,8 @@ Las partidas, las preferencias y el progreso permanecen **en este navegador**. N
 
 En **Aprender** encontrarás 13 lecciones: tablero y coordenadas, las seis piezas, capturas, jaque, mate, ahogado, enroque y promoción. Cada una incluye una posición legal, una consigna y un ejercicio repetible. El progreso se guarda localmente. **Iniciar partida guiada** abre una partida con blancas contra Fácil, sin reloj y con el Consejero activado.
 
+![Lección del caballo en el Consejero Real, con los destinos legales marcados y la consigna de mover de d4 a f5.](docs/images/consejero-real.jpg)
+
 En el tablero, el Consejero ofrece orientación sobre el jaque, piezas atacadas sin defensa directa y principios básicos. Las pistas se solicitan en tres pasos: una pregunta para pensar, una pieza que revisar y una jugada legal calculada por Stockfish. Las explicaciones describen hechos verificables de esa jugada; no hay un chat generativo ni se ejecuta la sugerencia automáticamente. Puedes desactivar las ayudas. Un aviso antes de dejar una pieza atacada permite revisar o jugar de todos modos, porque puede tratarse de un sacrificio intencional.
 
 **Historial** guarda hasta 50 partidas al terminarlas, reemplazarlas o pulsar **Guardar y analizar**. Si falla el guardado, no se reemplaza la partida actual. Las partidas sin movimientos y sin resultado se omiten. Al superar el límite se conservan las más recientes.
@@ -134,4 +136,4 @@ Las piezas son SVG propios. Se usan fuentes del sistema, sin solicitudes a servi
 
 ## Próximos pasos
 
-Consulta [el plan de desarrollo](docs/ROADMAP.md). El código se mantiene en el repositorio privado [edjh00/Royal_Chess](https://github.com/edjh00/Royal_Chess), en la rama `main`. El despliegue público sigue pendiente. La licencia del código propio todavía no se ha definido; los créditos y la licencia de Stockfish se documentan por separado.
+Consulta [el plan de desarrollo](docs/ROADMAP.md). El código está disponible en el repositorio público [edjh00/Royal_Chess](https://github.com/edjh00/Royal_Chess), en la rama `main`. El despliegue de la aplicación sigue pendiente. La licencia del código propio todavía no se ha definido; los créditos y la licencia de Stockfish se documentan por separado.
