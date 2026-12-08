@@ -55,3 +55,24 @@ it('moves by the displayed direction on a flipped board and stops at the edges',
   expect(document.activeElement).toBe(square('g2'))
   expect(tabStops()).toEqual([square('g2')])
 })
+
+it('announces an en passant destination as a capture even though the square is empty', () => {
+  const game = new Chess()
+  for (const move of ['e4', 'a6', 'e5', 'd5']) game.move(move)
+  act(() => root.render(<Board game={game} selected="e5" onSquare={() => {}}/>))
+
+  expect(square('d6').getAttribute('aria-label')).toContain('captura legal')
+  expect(square('d6').querySelector('.capture-hint')).not.toBeNull()
+  expect(square('e6').getAttribute('aria-label')).toContain('destino legal')
+  expect(square('e6').querySelector('.move-hint')).not.toBeNull()
+})
+
+it('marks only the threatened king and announces check on its square', () => {
+  const game = new Chess()
+  for (const move of ['f3', 'e5', 'g4', 'Qh4#']) game.move(move)
+  act(() => root.render(<Board game={game} onSquare={() => {}}/>))
+
+  expect(square('e1').getAttribute('aria-label')).toContain('en jaque')
+  expect(square('e1').querySelector('.check-badge')?.textContent).toBe('!')
+  expect(square('e8').querySelector('.check-badge')).toBeNull()
+})
