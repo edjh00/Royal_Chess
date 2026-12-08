@@ -10,7 +10,7 @@ El estado describe entregables reales; no se asigna un porcentaje global a fases
 - [x] Scripts de desarrollo, producción y pruebas.
 - [x] README y exclusiones de archivos generados y secretos.
 - [x] Repositorio Git local inicializado en la rama `main`.
-- [x] Configurar el repositorio privado de GitHub `edjh00/Royal_Chess` y la rama `main`.
+- [x] Configurar el repositorio público de GitHub `edjh00/Royal_Chess` y la rama `main`.
 - [ ] Definir la licencia del código propio.
 
 ## Phase 01 — Chess Core
@@ -86,4 +86,4 @@ El estado describe entregables reales; no se asigna un porcentaje global a fases
 - PGN completo conserva tanto posiciones como historia al recargar; FEN por sí solo no preserva la triple repetición.
 - El almacenamiento local conserva una sesión por modo, un historial de hasta 50 partidas y el progreso de aprendizaje. Reemplazar una partida la archiva primero y se cancela si falla el guardado.
 - Los modos futuros aparecen identificados, sin simular oponentes, rankings ni usuarios conectados.
-- GitHub aloja el código en un repositorio privado. Vercel y los servicios del multijugador se incorporarán en su fase correspondiente.
+- GitHub aloja el código en un repositorio público. Vercel y los servicios del multijugador se incorporarán en su fase correspondiente.
