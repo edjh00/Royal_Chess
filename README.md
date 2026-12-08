@@ -46,7 +46,7 @@ npm run preview    # Servir la compilación de producción
 - Historial local de las últimas 50 partidas, recorrido de movimientos y análisis a petición con Stockfish.
 - Consejero Real: 13 lecciones interactivas, progreso local, partida guiada sin reloj, pistas graduales y avisos de piezas expuestas.
 
-En el tablero, selecciona una pieza y su destino. Usa Tab para entrar, flechas para recorrer casillas y Enter/Espacio para seleccionar. Para enrocar, mueve el rey dos casillas.
+En el tablero, selecciona una pieza y su destino. Usa Tab para entrar o salir del tablero, las flechas para recorrer las casillas y Enter o Espacio para seleccionar. En pantallas táctiles puedes desplazar la página desde las casillas que no tienen una pieza para arrastrar. Para enrocar, mueve el rey dos casillas.
 
 Las partidas, las preferencias y el progreso permanecen **en este navegador**. No se envían a un servidor. El modo privado, el bloqueo de almacenamiento o borrar datos del sitio pueden impedir su conservación. No hay todavía cuentas ni sincronización; exporta el PGN para conservar una copia fuera del navegador.
 
