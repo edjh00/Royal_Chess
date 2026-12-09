@@ -1,14 +1,30 @@
-# ♞ Royal Chess
+# ♞ Rued Chess — Ajedrez para el navegador
 
 **Every move defines your reign.**
 
 STRATEGY · PRECISION · MASTERY
 
-**[Jugar la demo en Vercel](https://royal-chess-two.vercel.app/)**
+**Demo pública en preparación para Cloudflare Pages.**
+
+**Índice**
+
+- [¿De qué trata el proyecto?](#de-qué-trata-el-proyecto)
+- [Capturas de pantalla](#capturas-de-pantalla)
+  - [Inicio](#inicio)
+  - [Partida local](#partida-local)
+  - [Contra la máquina](#contra-la-máquina)
+  - [Consejero Real](#consejero-real)
+- [Modos y funcionalidades](#modos-y-funcionalidades)
+- [Stack tecnológico](#stack-tecnológico)
+- [Desarrollo local](#desarrollo-local)
+- [Despliegue en Cloudflare Pages](#despliegue-en-cloudflare-pages)
+- [Configuración de anuncios](#configuración-de-anuncios)
+- [Estado del proyecto](#estado-del-proyecto)
+- [Autor](#autor)
 
 ## ¿De qué trata el proyecto?
 
-Royal Chess es un juego de ajedrez para el navegador. Puedes jugar con otra persona en el mismo dispositivo, enfrentarte a Stockfish o aprender desde cero con el **Consejero Real**. La interfaz está en español y combina piezas SVG propias con una paleta de obsidiana, morado y lavanda.
+Rued Chess es un juego de ajedrez para el navegador. Puedes jugar con otra persona en el mismo dispositivo, enfrentarte a Stockfish o aprender desde cero con el **Consejero Real**. La interfaz está en español y usa la paleta **Obsidiana y Rubí**. Las piezas de marfil y obsidiana tienen relieve 2.5D y un detalle rubí en la base. Se juegan sobre un tablero lavanda visto desde arriba.
 
 En **Jugar**, elige partida local o contra la máquina. Si es tu primera vez, entra en **Aprender** para practicar con ejercicios guiados antes de jugar una partida completa.
 
@@ -18,7 +34,7 @@ Capturas de la versión en desarrollo.
 
 ### Inicio
 
-![Portada de Royal Chess con el tablero en perspectiva y accesos a los modos de juego y aprendizaje.](docs/images/inicio.jpg)
+![Portada de Rued Chess con el tablero en perspectiva y accesos a los modos de juego y aprendizaje.](docs/images/inicio.jpg)
 
 ### Partida local
 
@@ -32,7 +48,7 @@ Capturas de la versión en desarrollo.
 
 ![Lección del caballo con los destinos legales resaltados y la consigna de mover de d4 a f5.](docs/images/consejero-real.jpg)
 
-## Funcionalidades
+## Modos y funcionalidades
 
 | Función | Qué puedes hacer |
 | --- | --- |
@@ -49,12 +65,10 @@ El juego admite enroque, captura al paso y promoción. Detecta el jaque mate y a
 ### Controles del tablero
 
 - **Ratón o pantalla táctil.** Selecciona la pieza y su casilla de destino, o arrástrala. Si las ayudas están activadas, el tablero indica las jugadas legales.
-- **Teclado.** Usa Tab para entrar o salir del tablero, las flechas para recorrer las casillas y Enter o Espacio para seleccionar.
+- **Teclado.** Usa Tab para acceder al tablero, las flechas para recorrer las casillas y Enter o Espacio para seleccionar.
 - **Movimiento reducido.** Las animaciones respetan la preferencia del sistema.
 
-### Privacidad y anuncios
-
-La demo se puede jugar sin cuenta y está libre de anuncios. Las partidas, los ajustes y el progreso de las lecciones se guardan en el navegador. Exporta el PGN para conservar una partida o abrirla en un visor compatible.
+Las partidas, los ajustes y el progreso de las lecciones se guardan en el navegador. Exporta el PGN para conservar una partida o abrirla en un visor compatible.
 
 ## Stack tecnológico
 
@@ -66,7 +80,7 @@ La demo se puede jugar sin cuenta y está libre de anuncios. Las partidas, los a
 | Stockfish.js 19 Lite | Rival y análisis. El motor usa WebAssembly en un Web Worker del navegador. |
 | Lucide React | Iconos de la interfaz. |
 | Vitest | Pruebas automatizadas de reglas, sesiones, tablero y motor. |
-| GitHub y Vercel | Control de versiones y despliegue de la demo. |
+| GitHub | Control de versiones y revisión de cambios. |
 
 Consulta [los créditos, la licencia y el código fuente de Stockfish](docs/STOCKFISH.md). Las versiones exactas de las dependencias están en [`package-lock.json`](package-lock.json).
 
@@ -92,11 +106,15 @@ Abre la dirección que muestra Vite, normalmente <http://127.0.0.1:5173/>.
 
 Los scripts `predev` y `prebuild` preparan Stockfish Lite desde la dependencia instalada. El motor se copia a `public/engine/` junto con su licencia y se incluye en la compilación.
 
-## Despliegue en Vercel
+## Despliegue en Cloudflare Pages
 
-La [demo pública](https://royal-chess-two.vercel.app/) se publica desde la rama `main`. Al integrar cambios en esa rama, Vercel genera un nuevo despliegue de producción en la misma dirección. [Integración de Vercel con Git](https://vercel.com/docs/git)
+La demo pública se volverá a publicar en Cloudflare Pages desde la rama `main`. Una vez conectado GitHub, cada actualización de esa rama iniciará un nuevo despliegue. [Integración de Pages con Git](https://developers.cloudflare.com/pages/get-started/git-integration/)
 
-Para desplegar una copia, importa el repositorio en Vercel y selecciona el preset **Vite**, con `npm run build` como comando de compilación y `dist` como directorio de salida. La versión actual funciona sin variables de entorno ni servicios adicionales. [Guía de Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite)
+Para desplegar una copia, importa el repositorio en Cloudflare Pages y configura `npm run build` como comando de compilación y `dist` como directorio de salida. Usa Node.js 22.12 o superior. [Configuración de compilación](https://developers.cloudflare.com/pages/configuration/build-configuration/)
+
+## Configuración de anuncios
+
+Rued Chess se puede jugar sin anuncios y sin crear una cuenta.
 
 ## Estado del proyecto
 

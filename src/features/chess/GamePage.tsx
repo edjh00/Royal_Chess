@@ -98,7 +98,7 @@ export function GamePage({ session, preferences, onReview }: Props) {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = 'royal-chess.pgn'
+    link.download = 'rued-chess.pgn'
     link.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
