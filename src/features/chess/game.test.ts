@@ -8,7 +8,7 @@ function sequence(moves: string[]) {
   return game.pgn()
 }
 
-describe('Royal Chess game lifecycle', () => {
+describe('Rued Chess game lifecycle', () => {
   it.each(['w', 'b'] as const)('persists a %s resignation and its result in exported PGN', color => {
     const before = sequence(['e4', 'e5'])
     const pgn = resignGame(before, color)

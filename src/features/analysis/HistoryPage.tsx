@@ -11,7 +11,7 @@ import { evaluatePosition, reviewLoss, type ReviewMove } from './analyze'
 import { explainMove } from '../learn/advice'
 import { saveTraining, savedTrainingReviews } from '../learn/training'
 
-export function downloadPgn(pgn: string, name = 'royal-chess.pgn') {
+export function downloadPgn(pgn: string, name = 'rued-chess.pgn') {
   const url = URL.createObjectURL(new Blob([pgn], { type: 'application/x-chess-pgn;charset=utf-8' }))
   const link = document.createElement('a'); link.href = url; link.download = name; link.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)

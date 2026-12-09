@@ -1,4 +1,4 @@
-# Royal Chess — Development
+# Rued Chess — Development
 
 El estado describe entregables reales; no se asigna un porcentaje global a fases de tamaños diferentes.
 
@@ -26,7 +26,7 @@ El estado describe entregables reales; no se asigna un porcentaje global a fases
 ## Phase 02 — User Interface
 
 - [x] Inicio, selección de modo y partida local.
-- [x] Identidad Royal Chess y diseño responsive.
+- [x] Identidad Rued Chess y diseño responsive.
 - [x] Historial de movimientos durante la partida.
 - [x] Ajustes de ayudas, coordenadas y giro automático.
 - [x] Controles de teclado, diálogos nativos y movimiento reducido.
@@ -76,7 +76,7 @@ El estado describe entregables reales; no se asigna un porcentaje global a fases
 - [ ] Ampliar pruebas de integración y de interfaz.
 - [ ] Integración continua en GitHub.
 - [ ] Revisión de rendimiento, seguridad y accesibilidad.
-- [ ] Documentación final y despliegue frontend en Vercel.
+- [ ] Documentación final y publicación de la demo en Cloudflare Pages.
 - [ ] Elegir hosting compatible para el servidor de partidas persistente.
 
 ## Decisiones de esta entrega
@@ -86,4 +86,4 @@ El estado describe entregables reales; no se asigna un porcentaje global a fases
 - PGN completo conserva tanto posiciones como historia al recargar; FEN por sí solo no preserva la triple repetición.
 - El almacenamiento local conserva una sesión por modo, un historial de hasta 50 partidas y el progreso de aprendizaje. Reemplazar una partida la archiva primero y se cancela si falla el guardado.
 - Los modos futuros aparecen identificados, sin simular oponentes, rankings ni usuarios conectados.
-- GitHub aloja el código en un repositorio público. Vercel y los servicios del multijugador se incorporarán en su fase correspondiente.
+- GitHub aloja el código en un repositorio público. La publicación de la demo en Cloudflare Pages y los servicios del multijugador están pendientes.
