@@ -34,19 +34,19 @@ Capturas de la versión en desarrollo.
 
 ### Inicio
 
-![Portada de Rued Chess con el tablero en perspectiva y accesos a los modos de juego y aprendizaje.](docs/images/inicio.jpg)
+![Portada de Rued Chess con el tablero en perspectiva y accesos a los modos de juego y aprendizaje.](docs/images/rued-chess-inicio.jpg)
 
 ### Partida local
 
-![Tablero durante una partida local, con el último movimiento resaltado y la lista de jugadas en notación algebraica.](docs/images/pantalla-partida.jpg)
+![Tablero durante una partida local, con el último movimiento resaltado y la lista de jugadas en notación algebraica.](docs/images/rued-chess-pantalla-partida.jpg)
 
 ### Contra la máquina
 
-![Selector de Stockfish con los niveles Fácil, Medio, Difícil y Experto y opción para elegir color.](docs/images/niveles-stockfish.jpg)
+![Selector de Stockfish con los niveles Fácil, Medio, Difícil y Experto y opción para elegir color.](docs/images/rued-chess-niveles-stockfish.jpg)
 
 ### Consejero Real
 
-![Lección del caballo con los destinos legales resaltados y la consigna de mover de d4 a f5.](docs/images/consejero-real.jpg)
+![Lección del caballo con los destinos legales resaltados y la consigna de mover de d4 a f5.](docs/images/rued-chess-consejero-real.jpg)
 
 ## Modos y funcionalidades
 
