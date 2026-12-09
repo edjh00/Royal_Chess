@@ -394,3 +394,21 @@ progress::-moz-progress-bar { background: #b8a1cd; }
 @media (max-width: 1000px) { .learning-layout { gap: 20px; } .lesson-copy { padding: 20px; } .learning-next { flex-wrap: wrap; } }
 @media (max-width: 740px) { .learning-layout { grid-template-columns: minmax(0, 1fr); } .learning-layout > div:first-child { max-width: 540px; width: 100%; margin: auto; } .learning-next { padding: 22px; } .history-card { align-items: flex-start; flex-direction: column; } .learning-progress { flex-wrap: wrap; gap: 12px; } .learning-progress progress { width: 100%; } }
 @media (max-width: 480px) { .sidebar { padding: 4px; gap: 0; } .main-nav { flex: 5; gap: 0; } .sidebar-bottom { flex: 1; padding: 0; } .sidebar-bottom > button[aria-label="Cómo jugar"] { display: none; } .nav-item { min-width: 0; font-size: 9px; } .nav-item svg { width: 18px; } .replay-controls { gap: 7px; } .replay-controls .secondary-button { padding: 7px; } .lesson-tabs { gap: 6px; } .lesson-tabs .secondary-button { font-size: 12px; padding: 8px; } }
+
+.challenge-layout {
+  grid-template-areas: "board prompt" "board response";
+  grid-template-rows: auto 1fr;
+  row-gap: 0;
+}
+.challenge-board { grid-area: board; }
+.challenge-prompt { grid-area: prompt; padding-bottom: 0; border-bottom: 0; border-radius: 12px 12px 0 0; }
+.challenge-prompt .lesson-task { margin-bottom: 0; }
+.challenge-response { grid-area: response; padding-top: 0; border-top: 0; border-radius: 0 0 12px 12px; }
+
+@media (max-width: 740px) {
+  .challenge-layout { grid-template-areas: "prompt" "board" "response"; grid-template-rows: auto; row-gap: 14px; }
+  .challenge-layout .lesson-copy { padding: 16px; border: 1px solid #b8a1cd26; border-radius: 12px; }
+  .challenge-layout .lesson-board { width: 100%; max-width: 540px; margin-inline: auto; }
+  .challenge-prompt h2 { margin-bottom: 12px; }
+  .challenge-prompt .lesson-task { margin-top: 12px; }
+}
