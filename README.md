@@ -4,7 +4,7 @@
 
 STRATEGY · PRECISION · MASTERY
 
-**Demo pública en preparación para Cloudflare Pages.**
+**[Jugar la demo de Rued Chess](https://rued-chess.pages.dev/)**
 
 **Índice**
 
@@ -81,6 +81,8 @@ Las partidas, los ajustes y el progreso de las lecciones se guardan en el navega
 | Lucide React | Iconos de la interfaz. |
 | Vitest | Pruebas automatizadas de reglas, sesiones, tablero y motor. |
 | GitHub | Control de versiones y revisión de cambios. |
+| Cloudflare Pages | Hosting y despliegue automático de la demo. |
+| Cloudflare Web Analytics | Métricas de visitas y rendimiento. |
 
 Consulta [los créditos, la licencia y el código fuente de Stockfish](docs/STOCKFISH.md). Las versiones exactas de las dependencias están en [`package-lock.json`](package-lock.json).
 
@@ -89,8 +91,8 @@ Consulta [los créditos, la licencia y el código fuente de Stockfish](docs/STOC
 Necesitas **Node.js 22.12 o superior**, npm y un navegador moderno con WebAssembly.
 
 ```sh
-git clone https://github.com/edjh00/Royal_Chess.git
-cd Royal_Chess
+git clone https://github.com/edjh00/Rued_Chess.git
+cd Rued_Chess
 npm ci
 npm run dev
 ```
@@ -108,9 +110,11 @@ Los scripts `predev` y `prebuild` preparan Stockfish Lite desde la dependencia i
 
 ## Despliegue en Cloudflare Pages
 
-La demo pública se volverá a publicar en Cloudflare Pages desde la rama `main`. Una vez conectado GitHub, cada actualización de esa rama iniciará un nuevo despliegue. [Integración de Pages con Git](https://developers.cloudflare.com/pages/get-started/git-integration/)
+La demo está publicada en **Cloudflare Pages**. Cada actualización de la rama `main` en GitHub inicia un despliegue automático. [Integración de Pages con Git](https://developers.cloudflare.com/pages/get-started/git-integration/)
 
 Para desplegar una copia, importa el repositorio en Cloudflare Pages y configura `npm run build` como comando de compilación y `dist` como directorio de salida. Usa Node.js 22.12 o superior. [Configuración de compilación](https://developers.cloudflare.com/pages/configuration/build-configuration/)
+
+Cloudflare Web Analytics está activo para medir visitas y rendimiento de la demo. [Documentación de Web Analytics](https://developers.cloudflare.com/web-analytics/about/)
 
 ## Configuración de anuncios
 
@@ -122,6 +126,6 @@ La demo incluye juego local, partidas contra la máquina, lecciones y análisis.
 
 ## Autor
 
-Desarrollado por [edjh00](https://github.com/edjh00). Puedes reportar errores o proponer mejoras en [GitHub Issues](https://github.com/edjh00/Royal_Chess/issues).
+Desarrollado por [edjh00](https://github.com/edjh00). Puedes reportar errores o proponer mejoras en [GitHub Issues](https://github.com/edjh00/Rued_Chess/issues).
 
 La licencia del código propio está por definirse. El motor Stockfish se distribuye bajo GPLv3. [Créditos y licencia del motor](docs/STOCKFISH.md)
