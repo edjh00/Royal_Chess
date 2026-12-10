@@ -10,7 +10,7 @@ El estado describe entregables reales; no se asigna un porcentaje global a fases
 - [x] Scripts de desarrollo, producción y pruebas.
 - [x] README y exclusiones de archivos generados y secretos.
 - [x] Repositorio Git local inicializado en la rama `main`.
-- [x] Configurar el repositorio público de GitHub `edjh00/Royal_Chess` y la rama `main`.
+- [x] Configurar el repositorio público de GitHub `edjh00/Rued_Chess` y la rama `main`.
 - [ ] Definir la licencia del código propio.
 
 ## Phase 01 — Chess Core
@@ -65,11 +65,12 @@ El estado describe entregables reales; no se asigna un porcentaje global a fases
 
 ## Phase 04 — Multiplayer
 
-- [ ] Backend Node.js y autenticación con Supabase.
-- [ ] Salas y partidas mediante Socket.IO.
-- [ ] Validación de jugadas y relojes autoritativos en el servidor.
-- [ ] Reconexión, abandono y resultados consistentes.
-- [ ] Elo, perfil, historial persistente y clasificación.
+- [x] Servidor Node.js e integración de acceso por correo con Supabase.
+- [x] Salas privadas y búsqueda clasificatoria mediante Socket.IO.
+- [x] Validación de jugadas, reloj 5+3 y reconexión en el servidor.
+- [x] Elo, registro de resultados y tabla pública.
+- [ ] Conectar los servicios de producción y probar el acceso con dos cuentas.
+- [ ] Mostrar el historial online en el perfil del jugador.
 
 ## Phase 05 — Production
 
@@ -81,9 +82,9 @@ El estado describe entregables reales; no se asigna un porcentaje global a fases
 
 ## Decisiones de esta entrega
 
-- El reloj es opcional y no hay registro de usuario. Los relojes son de práctica, con pausas explícitas.
+- El reloj es opcional en local y contra la máquina. Online usa 5+3 y una cuenta confirmada por correo.
 - Chess.js concentra la validación. La UI no reimplementa reglas.
 - PGN completo conserva tanto posiciones como historia al recargar; FEN por sí solo no preserva la triple repetición.
 - El almacenamiento local conserva una sesión por modo, un historial de hasta 50 partidas y el progreso de aprendizaje. Reemplazar una partida la archiva primero y se cancela si falla el guardado.
 - Los modos futuros aparecen identificados, sin simular oponentes, rankings ni usuarios conectados.
-- GitHub aloja el código en un repositorio público. La publicación de la demo en Cloudflare Pages y los servicios del multijugador están pendientes.
+- GitHub aloja el código público y Cloudflare Pages sirve la demo. La activación de los servicios online está pendiente.

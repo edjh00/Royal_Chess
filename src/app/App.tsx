@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Chess } from 'chess.js'
 import { BookOpen, ChevronRight, CircleHelp, Crown, Cpu, Globe2, History, Home, Layers3, Play, Settings2, Shield, Sparkles, Swords, Trophy, Users } from 'lucide-react'
 import { Board } from '../features/chess/Board'
@@ -14,7 +14,12 @@ import { HistoryPage } from '../features/analysis/HistoryPage'
 import { LearnPage } from '../features/learn/LearnPage'
 import { playSound, unlockAudio } from '../lib/sound'
 
-type Page = 'home' | 'play' | 'game' | 'computer' | 'settings' | 'learn' | 'history' | 'analysis'
+import { roomCode } from '../features/online/protocol'
+
+const OnlinePage = lazy(() => import('../features/online/OnlinePage').then(module => ({ default: module.OnlinePage })))
+const LeaderboardPage = lazy(() => import('../features/online/LeaderboardPage').then(module => ({ default: module.LeaderboardPage })))
+
+type Page = 'home' | 'play' | 'game' | 'computer' | 'settings' | 'learn' | 'history' | 'analysis' | 'online' | 'leaderboard'
 const preview = new Chess()
 for (const move of ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5']) preview.move(move)
 const preferenceKey = 'royal-chess.preferences.v1'
@@ -38,12 +43,15 @@ const phases = [
   ['01', 'Chess Core', 'Tablero, reglas, capturas, jaque mate, promoción y tablas.', 'Primera versión lista'],
   ['02', 'User Interface', 'Identidad Rued Chess, responsive, relojes, sonidos y animaciones.', 'En desarrollo'],
   ['03', 'Computer Engine', 'Stockfish, cuatro dificultades, pistas y análisis de partidas.', 'Primera versión lista'],
-  ['04', 'Multiplayer', 'Cuentas, salas online, Elo, historial y clasificación.', 'Próximamente'],
+  ['04', 'Multiplayer', 'Cuentas, salas online, Elo y clasificación.', 'En desarrollo'],
   ['05', 'Production', 'Pruebas ampliadas, documentación y despliegue público.', 'Próximamente'],
 ]
 
 export default function App() {
-  const [page, setPage] = useState<Page>('home')
+  const [page, setPage] = useState<Page>(() => {
+    const params = new URLSearchParams(window.location.search)
+    return params.get('online') === '1' || roomCode(params.get('sala')) ? 'online' : 'home'
+  })
   const [modal, setModal] = useState<'roadmap' | 'help' | 'computer' | 'local' | null>(null)
   const [preferences, setPreferences] = useState(loadPreferences)
   const [localControl, setLocalControl] = useState<TimeControl>('none')
@@ -53,9 +61,20 @@ export default function App() {
   const computerSession = useChessGame('computer')
   const hasComputerGame = (computerSession.game.history().length > 0 || computerSession.isFinished)
   const hasGame = (session.game.history().length > 0 || session.isFinished)
-  const navigation = [{ id: 'home' as const, label: 'Inicio', icon: Home }, { id: 'play' as const, label: 'Jugar', icon: Swords }, { id: 'learn' as const, label: 'Aprender', icon: Crown }, { id: 'history' as const, label: 'Historial', icon: History }, { id: 'analysis' as const, label: 'Análisis', icon: BookOpen }]
+  const navigation = [{ id: 'home' as const, label: 'Inicio', icon: Home }, { id: 'play' as const, label: 'Jugar', icon: Swords }, { id: 'learn' as const, label: 'Aprender', icon: Crown }, { id: 'history' as const, label: 'Historial', icon: History }, { id: 'analysis' as const, label: 'Análisis', icon: BookOpen }, { id: 'leaderboard' as const, label: 'Clasificación', icon: Trophy }]
 
-  function navigate(next: Page) { setPage(next); window.scrollTo({ top: 0 }); window.setTimeout(() => document.getElementById('main')?.focus(), 0) }
+  function navigate(next: Page) {
+    const url = new URL(window.location.href)
+    if (next === 'online' && !url.searchParams.has('sala')) url.searchParams.set('online', '1')
+    if (next !== 'online') {
+      url.searchParams.delete('sala')
+      url.searchParams.delete('online')
+    }
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url)
+    setPage(next)
+    window.scrollTo({ top: 0 })
+    window.setTimeout(() => document.getElementById('main')?.focus(), 0)
+  }
   function toggle(key: Exclude<keyof Preferences, 'volume'>) {
     const next = { ...preferences, [key]: !preferences[key] }
     setPreferences(next)
@@ -66,7 +85,7 @@ export default function App() {
     return <div className="mode-grid">
       <button className="mode-card available-mode" onClick={() => setModal('local')}><div className="mode-card-top"><div className="mode-icon"><Users size={25}/></div><span className="available-tag">DISPONIBLE</span></div><h3>Frente a frente</h3><p>Un tablero. Dos mentes.<br/>El desafío de siempre, a tu lado.</p><div className="mode-card-bottom"><span>Jugar en local</span><Swords size={18}/></div></button>
       <button className="mode-card available-mode" onClick={() => setModal('computer')}><div className="mode-card-top"><div className="mode-icon"><Cpu size={25}/></div><span className="available-tag">DISPONIBLE</span></div><h3>Contra la máquina</h3><p>Pon a prueba tu estrategia.<br/>Cuatro niveles. Un nuevo desafío.</p><div className="mode-card-bottom"><span>Elegir dificultad</span><Shield size={17}/></div></button>
-      <article className="mode-card upcoming-mode"><div className="mode-card-top"><div className="mode-icon"><Globe2 size={25}/></div><span className="coming-tag">PRÓXIMAMENTE</span></div><h3>Sin fronteras</h3><p>Conecta con otros jugadores.<br/>Haz tu próximo movimiento online.</p><div className="mode-card-bottom"><span>Multijugador online</span><Globe2 size={17}/></div></article>
+      <button className="mode-card available-mode" onClick={() => navigate('online')}><div className="mode-card-top"><div className="mode-icon"><Globe2 size={25}/></div></div><h3>Online</h3><p>Crea una sala privada para un amigo o busca un rival para competir por Elo.</p><div className="mode-card-bottom"><span>Ir a Online</span><Globe2 size={17}/></div></button>
     </div>
   }
 
@@ -76,13 +95,15 @@ export default function App() {
       <button className="brand" onClick={() => navigate('home')} aria-label="Rued Chess, inicio"><div className="brand-mark"><Crown size={30} strokeWidth={1.4}/></div><span>RUED<span>CHESS</span></span></button>
       <p className="nav-label">TU REINO</p>
       <nav aria-label="Navegación principal" className="main-nav">
-        {navigation.map(({ id, label, icon: Icon }) => <button key={id} aria-label={label} className={`nav-item ${(page === id || (id === 'play' && (page === 'game' || page === 'computer'))) ? 'nav-active' : ''}`} aria-current={page === id || (id === 'play' && page === 'game') ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={19}/><span>{label}</span>{id === 'play' && <span className="nav-play-dot"/>}</button>)}
-        {[{ label: 'Clasificación', icon: Trophy }].map(({ label, icon: Icon }) => <button key={label} aria-label={`${label}, próximamente`} className="nav-item disabled-nav" disabled title="Disponible en una próxima fase"><Icon size={19}/><span>{label}</span><span className="soon-label">PRONTO</span></button>)}
+        {navigation.map(({ id, label, icon: Icon }) => {
+          const active = page === id || (id === 'play' && ['game', 'computer', 'online'].includes(page))
+          return <button key={id} aria-label={label} className={'nav-item nav-' + id + (active ? ' nav-active' : '')} aria-current={active ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={19}/><span>{label}</span>{id === 'leaderboard' && <span className="nav-elo-label">Elo</span>}{id === 'play' && <span className="nav-play-dot"/>}</button>
+        })}
       </nav>
       <div className="sidebar-bottom"><div className="sidebar-manifesto"><Crown size={23} strokeWidth={1.2}/><p>No solo juegues.<br/><em>Deja tu huella.</em></p><span>STRATEGY · PRECISION · MASTERY</span></div><button aria-label="Ajustes" className={`nav-item ${page === 'settings' ? 'nav-active' : ''}`} onClick={() => navigate('settings')} aria-current={page === 'settings' ? 'page' : undefined}><Settings2 size={19}/><span>Ajustes</span></button><button aria-label="Cómo jugar" className="nav-item" onClick={() => setModal('help')}><CircleHelp size={19}/><span>Cómo jugar</span></button><div className="sidebar-signature"><span className="signature-dot"/> EL AJEDREZ, A TU MANERA.<span>v0.1</span></div></div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div className="breadcrumb"><span>Rued Chess</span><ChevronRight size={14}/><span>{({ home: 'Inicio', play: 'Jugar', game: 'Partida local', computer: 'Contra la máquina', settings: 'Ajustes', learn: 'Consejero Real', history: 'Historial', analysis: 'Análisis' })[page]}</span></div><div className="topbar-right"><span className="local-session"><span/> Sesión local</span><div className="guest-avatar" title="Jugador invitado">RC</div></div></header>
+      <header className="topbar"><div className="breadcrumb"><span>Rued Chess</span><ChevronRight size={14}/><span>{({ home: 'Inicio', play: 'Jugar', game: 'Partida local', computer: 'Contra la máquina', settings: 'Ajustes', learn: 'Consejero Real', history: 'Historial', analysis: 'Análisis', online: 'Online', leaderboard: 'Clasificación' })[page]}</span></div><div className="topbar-right">{page !== 'online' && page !== 'leaderboard' && <span className="local-session"><span/> Sesión local</span>}<div className="guest-avatar" title="Jugador invitado">RC</div></div></header>
       <main id="main" tabIndex={-1}>
         {page === 'home' && <div className="home-page page-enter">
           <section className="hero">
@@ -93,7 +114,10 @@ export default function App() {
           <section className="journey-banner"><div className="journey-icon"><Layers3 size={25}/></div><div><h3>Un reino en construcción.</h3><p>Esta es la primera jugada. Lo mejor está por venir.</p></div><button className="text-button" onClick={() => setModal('roadmap')}>Ver el camino <span className="roadmap-count">6 fases</span></button></section>
           <footer className="page-footer"><span>RUED CHESS</span><span>Hecho para quienes piensan su próximo movimiento.</span><span>EST. 2026</span></footer>
         </div>}
-        {page === 'play' && <section className="play-page page-enter"><div className="page-heading"><div><p className="eyebrow">CADA PARTIDA, UN NUEVO COMIENZO</p><h1>Elige tu desafío<span>.</span></h1></div><Swords size={38} strokeWidth={1}/></div><p className="page-intro">Encuentra tu lugar en el tablero. Empieza con alguien a tu lado.</p>{hasGame && <div className="resume-banner"><div><strong>{session.isFinished ? 'Tu última partida está aquí.' : 'Tienes una partida en curso.'}</strong><p>{session.game.history().length} movimientos guardados en este navegador.</p></div><button className="primary-button" onClick={() => navigate('game')}>{session.isFinished ? 'Ver partida' : 'Continuar'}</button></div>}{modeCards()}<div className="play-note"><Shield size={22}/><div><h3>Lo esencial, desde el primer movimiento.</h3><p>Reglas completas, movimientos legales y guardado local. Sin registro, con reloj opcional y ayudas para aprender a tu ritmo.</p></div></div></section>}
+        {page === 'play' && <section className="play-page page-enter"><div className="page-heading"><div><p className="eyebrow">CADA PARTIDA, UN NUEVO COMIENZO</p><h1>Elige tu desafío<span>.</span></h1></div><Swords size={38} strokeWidth={1}/></div><p className="page-intro">Elige una partida local, contra la máquina o en línea.</p>{hasGame && <div className="resume-banner"><div><strong>{session.isFinished ? 'Tu última partida está aquí.' : 'Tienes una partida en curso.'}</strong><p>{session.game.history().length} movimientos guardados en este navegador.</p></div><button className="primary-button" onClick={() => navigate('game')}>{session.isFinished ? 'Ver partida' : 'Continuar'}</button></div>}{modeCards()}<div className="play-note"><Shield size={22}/><div><h3>Lo esencial, desde el primer movimiento.</h3><p>Las partidas locales y contra la máquina ofrecen reloj opcional y ayudas para aprender a tu ritmo.</p></div></div></section>}
+        {(page === 'online' || page === 'leaderboard') && <Suspense fallback={<p className="notice" role="status">Cargando…</p>}>
+          {page === 'online' ? <OnlinePage preferences={preferences} onLeaderboard={() => navigate('leaderboard')}/> : <LeaderboardPage onPlay={() => navigate('online')}/>}
+        </Suspense>}
         {page === 'game' && <GamePage key={session.id} session={session} preferences={preferences} onReview={saved => { setReview(saved); navigate('analysis') }}/>}
         {page === 'computer' && <GamePage key={computerSession.id} session={computerSession} preferences={preferences} onReview={saved => { setReview(saved); navigate('analysis') }}/>}
         {page === 'learn' && <><LearnPage onPractice={(saved, ply) => { setReview({ ...saved, practicePly: ply }); navigate('analysis') }} onHistory={() => navigate('history')} onGuided={() => { if (computerSession.reset({ difficulty: 'easy', humanColor: 'w' }, 'none', true)) { writeStorage('royal-chess.coach.v1', 'true'); navigate('computer') } }}/>{computerSession.warning && <p className="notice" role="alert">{computerSession.warning}</p>}</>}
