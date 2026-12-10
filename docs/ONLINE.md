@@ -1,12 +1,17 @@
 # Partidas online y clasificación
 
-Cloudflare Pages sirve el frontend. Un proceso Node.js con Socket.IO controla las partidas y los relojes. Supabase confirma las cuentas por correo, guarda los resultados clasificatorios y actualiza el Elo.
+Cloudflare Pages sirve el frontend. Un proceso Node.js con Socket.IO controla las partidas y los relojes. Supabase autentica a los jugadores, guarda los resultados clasificatorios y actualiza el Elo.
 
 ## Preparar Supabase
 
 1. Crea un proyecto de Supabase y aplica la [migración SQL de clasificación](../supabase/migrations/20261209000000_online_classification.sql) en su editor SQL.
-2. Activa el acceso por correo y el registro de usuarios en **Authentication**. Usa la plantilla de enlace de acceso por correo. Para una demo pública con cuentas externas, configura un [servidor SMTP propio](https://supabase.com/docs/guides/auth/auth-smtp).
-3. En **Authentication → URL Configuration**, configura la URL del sitio y autoriza las redirecciones de inicio de sesión. Para desarrollo puedes añadir `http://127.0.0.1:5173/**` y para la demo `https://rued-chess.pages.dev/**`. Abre el enlace de acceso después de confirmar el correo para volver al vestíbulo o a la invitación.
+2. Activa el registro de usuarios en **Authentication** y configura un método de inicio de sesión.
+3. En **Authentication → URL Configuration**, configura la URL del sitio y autoriza las redirecciones de inicio de sesión. Para desarrollo puedes añadir `http://127.0.0.1:5173/**` y para la demo `https://rued-chess.pages.dev/**`. Al iniciar sesión, la app vuelve al vestíbulo o a la invitación.
+
+### Métodos de inicio de sesión
+
+- **GitHub.** Registra una OAuth App con la URL del juego como página principal y `https://<proyecto>.supabase.co/auth/v1/callback` como URL de retorno. Activa GitHub en **Authentication → Sign In / Providers** y configura el Client ID y el Client Secret allí. Define `VITE_ONLINE_SIGN_IN=github` en el frontend. [Guía de integración con GitHub](https://supabase.com/docs/guides/auth/social-sign-in/auth-github)
+- **Correo.** Usa `VITE_ONLINE_SIGN_IN=email` o deja la variable sin configurar. Activa el proveedor Email y un [servidor SMTP](https://supabase.com/docs/guides/auth/auth-smtp) para enviar enlaces a jugadores fuera del equipo de Supabase.
 
 ## Probar en local
 
@@ -17,7 +22,7 @@ npm ci
 npm run online
 ```
 
-En otra terminal, inicia el frontend con `npm run dev`. Abre `http://127.0.0.1:5173`, entra en **Jugar → Online** y usa dos navegadores o perfiles separados con correos distintos. Puedes revisar el estado del servidor en <http://127.0.0.1:3001/health>.
+En otra terminal, inicia el frontend con `npm run dev`. Abre `http://127.0.0.1:5173`, entra en **Jugar → Online** y usa dos navegadores o perfiles separados con cuentas distintas. Puedes revisar el estado del servidor en <http://127.0.0.1:3001/health>.
 
 ## Habilitar la demo pública
 
