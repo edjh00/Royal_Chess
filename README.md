@@ -18,6 +18,7 @@ STRATEGY · PRECISION · MASTERY
 - [Stack tecnológico](#stack-tecnológico)
 - [Desarrollo local](#desarrollo-local)
 - [Despliegue en Cloudflare Pages](#despliegue-en-cloudflare-pages)
+- [Partidas online y clasificación](#partidas-online-y-clasificación)
 - [Configuración de anuncios](#configuración-de-anuncios)
 - [Estado del proyecto](#estado-del-proyecto)
 - [Autor](#autor)
@@ -54,6 +55,7 @@ Capturas de la versión en desarrollo.
 | --- | --- |
 | Partida local | Jugar entre dos personas en el mismo dispositivo, con reloj opcional y giro automático configurable. |
 | Contra la máquina | Jugar con blancas o negras ante Stockfish 19 Lite en Fácil, Medio, Difícil o Experto. Fácil y Medio eligen entre varias jugadas para dejar más oportunidades. Difícil y Experto usan perfiles de búsqueda más fuertes. |
+| Online | Crea una sala privada por enlace o busca un rival para jugar por Elo. Ambas opciones usan 5 minutos + 3 segundos por jugada. Requiere configurar los servicios online. |
 | Consejero Real | Completar 13 lecciones, jugar una partida guiada sin reloj y pedir pistas en tres pasos. El consejero también puede advertirte si dejas expuesta una pieza. |
 | Historial y análisis | Revisar hasta 50 partidas, recorrer jugada a jugada, exportar en formato PGN y pedir a Stockfish una evaluación de las posiciones. |
 | Práctica personalizada | Volver a jugar posiciones de tus partidas analizadas y practicar temas como protección de piezas, capturas, jaques y mejora de posición. |
@@ -68,7 +70,7 @@ El juego admite enroque, captura al paso y promoción. Detecta el jaque mate y a
 - **Teclado.** Usa Tab para acceder al tablero, las flechas para recorrer las casillas y Enter o Espacio para seleccionar.
 - **Movimiento reducido.** Las animaciones respetan la preferencia del sistema.
 
-Las partidas, los ajustes y el progreso de las lecciones se guardan en el navegador. Exporta el PGN para conservar una partida o abrirla en un visor compatible.
+Las partidas locales y contra la máquina, los ajustes y el progreso de las lecciones se guardan en el navegador. Exporta el PGN para conservar una partida o abrirla en un visor compatible.
 
 ## Stack tecnológico
 
@@ -78,6 +80,8 @@ Las partidas, los ajustes y el progreso de las lecciones se guardan en el navega
 | Vite y Tailwind CSS | Servidor de desarrollo, compilación y estilos. |
 | Chess.js | Validación de jugadas, reglas y gestión del PGN. |
 | Stockfish.js 19 Lite | Rival y análisis. El motor usa WebAssembly en un Web Worker del navegador. |
+| Node.js y Socket.IO | Salas, emparejamiento y partidas en tiempo real. |
+| Supabase | Acceso por correo, resultados y Elo. |
 | Lucide React | Iconos de la interfaz. |
 | Vitest | Pruebas automatizadas de reglas, sesiones, tablero y motor. |
 | GitHub | Control de versiones y revisión de cambios. |
@@ -116,13 +120,19 @@ Para desplegar una copia, importa el repositorio en Cloudflare Pages y configura
 
 Cloudflare Web Analytics está activo para medir visitas y rendimiento de la demo. [Documentación de Web Analytics](https://developers.cloudflare.com/web-analytics/about/)
 
+## Partidas online y clasificación
+
+En **Jugar → Online**, crea una sala amistosa para compartir o usa **Buscar rival** para jugar una clasificatoria. La tabla pública muestra el puesto, el nombre, el Elo y el número de partidas clasificatorias.
+
+Consulta la [guía para habilitar el multijugador](docs/ONLINE.md) y conectar el servidor de partidas y Supabase a Cloudflare Pages.
+
 ## Configuración de anuncios
 
-Rued Chess se puede jugar sin anuncios y sin crear una cuenta.
+Rued Chess se puede jugar sin anuncios. El juego local, Stockfish y las lecciones están disponibles sin cuenta.
 
 ## Estado del proyecto
 
-La demo incluye juego local, partidas contra la máquina, lecciones y análisis. El multijugador en línea, las cuentas y la clasificación están en el [plan de desarrollo](docs/ROADMAP.md).
+La demo incluye juego local, partidas contra la máquina, lecciones y análisis. El multijugador y la clasificación requieren activar los servicios online en la demo. El [plan de desarrollo](docs/ROADMAP.md) recoge las siguientes fases.
 
 ## Autor
 
