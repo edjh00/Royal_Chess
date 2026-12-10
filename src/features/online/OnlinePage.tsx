@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Globe2, Link2, Search, Trophy, Users } from 'lucide-react'
+import { Globe2, Link2, LogIn, Search, Trophy, Users } from 'lucide-react'
 import { io, type Socket } from 'socket.io-client'
 import type { Preferences } from '../chess/GamePage'
 import { timeControls } from '../chess/clock'
-import { onlineAuth, onlineLink, onlineServer } from './client'
+import { onlineAuth, onlineLink, onlineServer, onlineSignIn } from './client'
 import { OnlineMatch } from './OnlineMatch'
 import { roomCode, type OnlineClientEvents, type OnlineCommand, type OnlineServerEvents, type OnlineSnapshot } from './protocol'
 
 type OnlineSocket = Socket<OnlineServerEvents, OnlineClientEvents>
 type Connection = 'connecting' | 'connected' | 'offline' | 'rejected'
 
-function Login({ invite }: { invite: string | null }) {
+function EmailLogin({ invite }: { invite: string | null }) {
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   const [sending, setSending] = useState(false)
@@ -55,6 +55,34 @@ function Login({ invite }: { invite: string | null }) {
     <button className="primary-button" disabled={sending}>{sending ? 'Enviando…' : 'Enviar enlace de acceso'}</button>
     {message && <p role={failure ? 'alert' : 'status'}>{message}</p>}
   </form>
+}
+
+function GitHubLogin({ invite }: { invite: string | null }) {
+  const [redirecting, setRedirecting] = useState(false)
+  const [failed, setFailed] = useState(() => new URLSearchParams(window.location.search).has('error'))
+
+  async function signIn() {
+    if (!onlineAuth || redirecting) return
+    setRedirecting(true)
+    setFailed(false)
+    try {
+      const { error } = await onlineAuth.auth.signInWithOAuth({
+        provider: 'github',
+        options: { redirectTo: onlineLink(invite ?? undefined) },
+      })
+      if (error) throw error
+    } catch {
+      setRedirecting(false)
+      setFailed(true)
+    }
+  }
+
+  return <section className="online-card online-form">
+    <h2>Entra con GitHub</h2>
+    <p className="muted">{invite ? 'Inicia sesión para unirte a la sala.' : 'Usa tu cuenta de GitHub para jugar online y conservar tu Elo.'}</p>
+    <button className="primary-button" disabled={redirecting} onClick={() => void signIn()}><LogIn size={18}/>{redirecting ? 'Abriendo GitHub…' : 'Continuar con GitHub'}</button>
+    {failed && <p role="alert">No se completó el acceso con GitHub. Inténtalo de nuevo.</p>}
+  </section>
 }
 
 export function OnlinePage({ preferences, onLeaderboard }: { preferences: Preferences; onLeaderboard: () => void }) {
@@ -157,7 +185,7 @@ export function OnlinePage({ preferences, onLeaderboard }: { preferences: Prefer
     {!match && <button className="secondary-button" onClick={onLeaderboard}><Trophy size={18}/> Clasificación</button>}
     {(!onlineAuth || !onlineServer) ? <p className="notice">Las partidas online aún no están habilitadas en este sitio.</p>
       : session === undefined ? <p className="notice" role="status">Comprobando tu sesión…</p>
-      : !session ? <Login invite={invite}/>
+      : !session ? (onlineSignIn === 'github' ? <GitHubLogin invite={invite}/> : <EmailLogin invite={invite}/>)
       : <>
         {connection !== 'connected' && <div className="notice" role="status">
           {connection === 'rejected' ? 'El acceso online no está disponible. Verifica que tu correo esté confirmado.' : connection === 'offline' ? 'Conexión interrumpida. Reconectando…' : 'Conectando al servidor de ajedrez…'}
